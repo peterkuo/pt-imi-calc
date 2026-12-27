@@ -1,115 +1,1223 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pt-imi-calc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Calculate Portugal annual IMI property tax (VPT × 0.30%–0.45%), IMI Familiar child deduction (€30/€70/€140), 3-year primary home exemption (VPT ≤ €125k), and AIMI surcharge (> €600k). 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pt-imi-calc">
-  <meta property="og:description" content="pt-imi-calc — a simple offline counter for phones, tablets and desktops.">
-  <title>pt-imi-calc</title>
+  <meta property="og:title" content="PT IMI Property Tax Calc (Portugal)">
+  <meta property="og:description" content="Portugal annual IMI, IMI Familiar (€30/€70/€140), 3-year HPP exemption (VPT ≤ €125k), and AIMI surcharge (> €600k) calculator with payment schedule and A4 summary.">
+  <title>PT IMI Property Tax Calc (Portugal)</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #23302b;
+  --ink-muted: #52615b;
+  --accent: #2f574b;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6efeb;
+  --warn: #885614;
+  --warn-bg: #faf0dc;
+  --warn-border: #dfd0ad;
+  --danger: #942b2b;
+  --danger-bg: #fae9e9;
+  --line: #dad7cc;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(24px, 4svh, 48px); }
 }
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 12px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 16px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 70rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.fatal-banner {
+  width: min(100%, 70rem);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.brand strong {
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.meta-ver {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.byline { opacity: 0.85; }
+
+@media (max-width: 440px) {
+  .brand { gap: 6px; }
+  .brand strong { font-size: 1rem; }
+  .meta-ver { font-size: 0.76rem; }
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.93); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.law-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid var(--warn-border);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.law-banner svg { flex-shrink: 0; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel { display: none; min-width: 0; }
+.panel.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.mobile-summary-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+}
+
+.mobile-summary-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  min-width: 0;
+}
+
+.mobile-summary-label {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.mobile-summary-text strong {
+  font-size: 1.12rem;
+  color: var(--accent);
+}
+
+.btn-chip-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+/* Desktop layout rules placed after base screen rules below */
+
+.scenario-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.btn-chip {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  border-radius: 999px;
+}
+
+.btn-chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.btn-chip-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  font-size: 0.83rem;
+  border-radius: 999px;
+  margin-inline-start: auto;
+}
+
+.btn-chip:hover, .btn-chip-ghost:hover {
+  background: var(--surface-alt);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 10px;
+}
+
+@media (max-width: 440px) {
+  .field-row-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.field > span, .field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field-sub-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.field input[type="text"],
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input[type="text"]:focus,
+.field select:focus {
+  border-color: var(--accent);
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.hint-warn {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.82rem;
+}
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.seg-group-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.seg-btn {
+  min-height: var(--tap-min);
+  padding: 6px 6px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  white-space: normal;
+}
+
+.seg-group-4 .seg-btn {
+  font-size: 0.78rem;
+  padding: 6px 3px;
+}
+
+.seg-btn.is-selected {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 1px 2px #00000012;
+}
+
+.familiar-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--surface-alt);
+}
+
+.dependents-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.collapsible-card {
+  padding: 0;
+}
+
+.collapsible-card > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  min-height: var(--tap-min);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.collapsible-card > summary::-webkit-details-marker { display: none; }
+
+.collapsible-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--surface-alt);
+}
+
+.pill-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pill-badge.is-ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pill-badge.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.result-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.print-header, .print-disclaimer { display: none; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-primary { grid-column: 1 / -1; }
+}
+
+.kpi-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.kpi-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  opacity: 0.88;
+}
+
+.kpi-value {
+  font-size: 1.55rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.kpi-value-sub {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.section-heading {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.breakdown-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.breakdown-dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--surface-alt);
+  font-size: 0.88rem;
+}
+
+.breakdown-dl dt {
+  color: var(--ink-muted);
+}
+
+.breakdown-dl dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.breakdown-dl .dl-subtotal {
+  border-bottom-color: var(--line);
+  padding-bottom: 7px;
+  margin-bottom: 2px;
+}
+
+.breakdown-dl .dl-subtotal dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.breakdown-dl .dl-grand {
+  border-bottom: 0;
+  padding-top: 8px;
+  font-size: 0.95rem;
+}
+
+.breakdown-dl .dl-grand dt,
+.breakdown-dl .dl-grand dd {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.schedule-rule-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.schedule-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.schedule-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 0.87rem;
+}
+
+.schedule-list strong {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.muted {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  flex: 1 1 160px;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 500;
+  flex: 1 1 130px;
+}
+
+.btn-ghost-danger {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Dialog & Help */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #23302b52; }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 14px 0 4px; font-size: 0.96rem; }
+dialog p { margin: 4px 0 8px; font-size: 0.91rem; line-height: 1.5; }
+
+.dialog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.lang-wrap {
+  flex: 1 1 140px;
+  display: block;
+}
+
+#language {
+  width: 100%;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+#share {
+  flex: 1 1 140px;
+}
+
+.guide-body {
+  border-top: 1px solid var(--surface-alt);
+  padding-top: 6px;
+}
+
+.danger-zone {
+  margin: 10px 0 14px;
+}
+
+#update[hidden] { display: none; }
+#update { width: 100%; margin-top: 8px; background: var(--surface-alt); }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+#offline {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--surface-alt);
+}
+
+#versions { margin-block: 12px; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--ink-muted); }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-alt); text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px;
+}
+#allVersions { width: 100%; margin-top: 4px; }
+#versions [hidden] { display: none; }
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 10px;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+#toast:not(:popover-open) { display: none; }
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0000002e;
+  align-items: center;
+  gap: 10px;
+  z-index: 999;
+}
+#toast:popover-open, #toast.show { display: flex; }
+.toast-undo {
+  background: transparent;
+  color: #b7e2d1;
+  border: 1px solid #b7e2d166;
+  min-height: 32px;
+  min-width: 44px;
+  padding: 2px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+@media (min-width: 960px) {
+  :root { --top-gap: 12px; }
+  body {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  main { gap: 8px; }
+  .tabs, .mobile-summary-strip { display: none; }
+  .workspace {
+    grid-template-columns: minmax(380px, 468px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-content: start;
+  }
+  .right-col {
+    position: sticky;
+    top: 10px;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    gap: 8px;
+  }
+  .scenario-bar {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .btn-chip {
+    padding: 5px 9px;
+    font-size: 0.77rem;
+    white-space: nowrap;
+  }
+  .btn-chip-ghost {
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+  .card { padding: 11px 14px; }
+  .card-title { margin: 0 0 8px; font-size: 0.94rem; }
+  .field-grid { gap: 7px; }
+  .collapsible-card > summary { padding: 9px 14px; font-size: 0.88rem; }
+  .result-sheet { gap: 8px; }
+  .kpi-card { padding: 7px 10px; }
+  .kpi-value { font-size: 1.38rem; }
+  .kpi-value-sub { font-size: 1.05rem; }
+  .section-heading { margin: 0 0 4px; font-size: 0.85rem; }
+  .breakdown-dl > div { padding: 2.5px 0; font-size: 0.83rem; }
+  .breakdown-dl .dl-subtotal { padding-bottom: 4px; margin-bottom: 1px; }
+  .breakdown-dl .dl-grand { padding-top: 4px; font-size: 0.89rem; }
+  .schedule-list {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 6px;
+  }
+  .schedule-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+  .schedule-list strong { font-size: 0.92rem; color: var(--accent); }
+  .disclaimer { font-size: 0.74rem; line-height: 1.32; }
+}
+
+/* R161: Clean A4 Print Sheet regardless of active mobile tab */
+@page { size: A4; margin: 14mm; }
+@media print {
+  :root { background: #ffffff; }
+  body {
+    padding: 0;
+    background: #ffffff;
+    display: block;
+    min-height: auto;
+  }
+  main { width: 100%; display: block; }
+  .app-header, .law-banner, .tabs, .left-col, .action-bar, .right-col > .disclaimer, #toast, dialog {
+    display: none !important;
+  }
+  .workspace { display: block; }
+  #panelResults { display: block !important; position: static; max-height: none; overflow: visible; }
+  .result-sheet {
+    border: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #23302b;
+    padding-bottom: 8px;
+  }
+  .print-title { margin: 0; font-size: 1.25rem; }
+  .print-meta { margin: 2px 0 0; font-size: 0.85rem; color: #52615b; }
+  .kpi-primary {
+    background: #f0f4f2 !important;
+    color: #23302b !important;
+    border: 1.5px solid #2f574b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-disclaimer {
+    display: block;
+    margin: 8px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid #dad7cc;
+    font-size: 0.78rem;
+    color: #52615b;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">An unexpected error occurred. Your data remains local.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset settings &amp; reload</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">pt-imi-calc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V20h14V9.5"/>
+            <path d="M9.5 16l5-5"/>
+            <circle cx="9.75" cy="11.25" r="0.75" fill="currentColor" stroke="none"/>
+            <circle cx="14.25" cy="15.75" r="0.75" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <strong data-text="appTitle">PT IMI Calc</strong>
+        <span class="region-pill" dir="ltr">PT</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawAlertBanner" class="law-banner" role="status" hidden>
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 2.5L18 16.5H2L10 2.5z"/>
+        <path d="M10 8v4"/>
+        <circle cx="10" cy="14.2" r="0.7" fill="currentColor" stroke="none"/>
+      </svg>
+      <span data-text="lawReviewBanner"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Inputs</button>
+      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">Tax &amp; Schedule</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="panel is-active left-col" aria-labelledby="tabInputs">
+        <div id="mobileSummaryStrip" class="mobile-summary-strip">
+          <div class="mobile-summary-text">
+            <span class="mobile-summary-label" data-text="mobileTotalPrefix">Est. annual total</span>
+            <strong id="mobileTotalValue" class="tabular" dir="ltr">€0.00</strong>
+          </div>
+          <button id="jumpResultsBtn" type="button" class="btn-chip-accent" data-text="mobileViewBreakdown">View breakdown →</button>
+        </div>
+
+        <div class="scenario-bar" role="group" aria-labelledby="scenariosLabel">
+          <span id="scenariosLabel" class="sr-only" data-text="scenariosLabel">Quick scenarios</span>
+          <button id="presetLisbonBtn" type="button" class="btn-chip" data-text="scenarioLisbon">Lisbon Family (€185k)</button>
+          <button id="presetExemptBtn" type="button" class="btn-chip" data-text="scenarioExempt">3-Yr Exempt (€110k)</button>
+          <button id="presetAimiBtn" type="button" class="btn-chip" data-text="scenarioAimi">AIMI Portfolio (€750k)</button>
+          <button id="clearAllBtn" type="button" class="btn-chip-ghost" data-text="clearBtn">Clear</button>
+        </div>
+
+        <div class="card form-card">
+          <h2 class="card-title" data-text="secProperty">1. Property &amp; Municipal Rate</h2>
+
+          <div class="field-grid">
+            <label class="field">
+              <span data-text="vptLabel">Taxable Patrimonial Value (VPT, €)</span>
+              <input id="vptInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="185000" dir="ltr">
+              <small class="field-hint" data-text="vptHint">Found on your Caderneta Predial in Portal das Finanças.</small>
+            </label>
+
+            <div class="field">
+              <span id="useTypeLabel" class="field-label" data-text="useTypeLabel">Property use</span>
+              <div class="seg-group" role="group" aria-labelledby="useTypeLabel">
+                <button id="useHppBtn" type="button" class="seg-btn is-selected" data-text="usePrimary">Primary (HPP)</button>
+                <button id="useOtherBtn" type="button" class="seg-btn" data-text="useOther">Secondary / Rental</button>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <label class="field">
+                <span data-text="municipalityLabel">Municipality (reference rate)</span>
+                <select id="municipalitySelect">
+                  <option value="lisboa">Lisboa (0.30%)</option>
+                  <option value="porto">Porto (0.30%)</option>
+                  <option value="sintra">Sintra (0.30%)</option>
+                  <option value="coimbra">Coimbra (0.30%)</option>
+                  <option value="funchal">Funchal (0.30%)</option>
+                  <option value="cascais">Cascais (0.32%)</option>
+                  <option value="braga">Braga (0.34%)</option>
+                  <option value="faro">Faro (0.35%)</option>
+                  <option value="almada">Almada (0.36%)</option>
+                  <option value="gaia">Vila Nova de Gaia (0.37%)</option>
+                  <option value="custom" data-text="municipalityCustom">Custom (0.30% – 0.45%)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span data-text="rateLabel">Municipal IMI rate (%)</span>
+                <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="0.30" dir="ltr">
+              </label>
+            </div>
+            <p id="rateWarnNote" class="hint-warn" data-text="rateOutOfRange" hidden></p>
+
+            <div class="familiar-box">
+              <label class="check-row">
+                <input id="imiFamiliarEnabled" type="checkbox" checked>
+                <span data-text="familiarToggle">Apply IMI Familiar (dependent child deduction)</span>
+              </label>
+              <div id="dependentsWrap" class="dependents-wrap">
+                <span id="dependentsLabel" class="field-sub-label" data-text="dependentsLabel">Dependent children in household</span>
+                <div class="seg-group-4" role="group" aria-labelledby="dependentsLabel">
+                  <button id="dep0Btn" type="button" class="seg-btn" data-text="dep0">0 (€0)</button>
+                  <button id="dep1Btn" type="button" class="seg-btn is-selected" data-text="dep1">1 (-€30)</button>
+                  <button id="dep2Btn" type="button" class="seg-btn" data-text="dep2">2 (-€70)</button>
+                  <button id="dep3Btn" type="button" class="seg-btn" data-text="dep3">3+ (-€140)</button>
+                </div>
+              </div>
+              <p id="familiarDisabledNote" class="field-hint" data-text="familiarDisabledNote" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <details id="exemptionSection" class="card collapsible-card">
+          <summary>
+            <span data-text="secExemption">2. 3-Year Primary Home Exemption (EBF Art. 46)</span>
+            <span id="exemptionPill" class="pill-badge" data-text="exemptStatusNone">Not claimed</span>
+          </summary>
+          <div class="collapsible-body">
+            <label class="check-row">
+              <input id="exemptionClaimed" type="checkbox">
+              <span data-text="exemptionClaimToggle">Bought / built ≤ 3 years ago as primary home</span>
+            </label>
+            <label class="field">
+              <span data-text="incomeLabel">Annual gross household income (€, optional)</span>
+              <input id="householdIncomeInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="42000" dir="ltr">
+              <small class="field-hint" data-text="incomeHint">Statutory cap: VPT ≤ €125,000 and gross income ≤ €153,300.</small>
+            </label>
+          </div>
+        </details>
+
+        <details id="aimiSection" class="card collapsible-card">
+          <summary>
+            <span data-text="secAimi">3. AIMI Surcharge (&gt; €600,000 Aggregate VPT)</span>
+            <span id="aimiSummaryPill" class="pill-badge tabular" dir="ltr">€0.00</span>
+          </summary>
+          <div class="collapsible-body">
+            <label class="field">
+              <span data-text="aimiOwnershipLabel">AIMI ownership / filing status</span>
+              <select id="aimiOwnershipSelect">
+                <option value="individual" data-text="aimiIndividual">Individual (€600,000 allowance)</option>
+                <option value="joint" data-text="aimiJoint">Married / Joint filing (€1,200,000 allowance)</option>
+                <option value="company" data-text="aimiCompany">Corporate entity (0.40% flat, no allowance)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-text="otherVptLabel">Other PT residential / building-land VPT (€)</span>
+              <input id="otherVptInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="0" dir="ltr">
+              <small class="field-hint" data-text="otherVptHint">Added to this property's VPT when computing aggregate AIMI.</small>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section id="panelResults" class="panel right-col" aria-labelledby="tabResults">
+        <article id="taxSheet" class="card result-sheet" aria-label="Tax calculation summary">
+          <div class="print-header">
+            <div>
+              <h1 class="print-title" data-text="printSheetTitle">Portugal IMI &amp; AIMI Tax Summary</h1>
+              <p class="print-meta" data-text="printSheetMeta">Local estimate · Tax year 2025–2026 (CIMI &amp; EBF)</p>
+            </div>
+            <span class="region-pill" dir="ltr">PT · AT</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-primary">
+              <span class="kpi-label" data-text="kpiTotalLabel">Total Annual Tax (IMI + AIMI)</span>
+              <strong id="kpiTotalValue" class="kpi-value tabular" dir="ltr">€0.00</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" data-text="kpiImiLabel">Net Annual IMI</span>
+              <strong id="kpiImiValue" class="kpi-value-sub tabular" dir="ltr">€0.00</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" data-text="kpiAimiLabel">Annual AIMI Surcharge</span>
+              <strong id="kpiAimiValue" class="kpi-value-sub tabular" dir="ltr">€0.00</strong>
+            </div>
+          </div>
+
+          <div class="breakdown-block">
+            <h2 class="section-heading" data-text="breakdownTitle">Calculation Breakdown</h2>
+            <dl class="breakdown-dl tabular">
+              <div><dt data-text="rowVpt">Property VPT</dt><dd id="outVpt" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowRate">Municipal rate applied</dt><dd id="outRate" dir="ltr">0.30%</dd></div>
+              <div><dt data-text="rowGrossImi">Gross IMI (VPT × rate)</dt><dd id="outGrossImi" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowExemption">3-year HPP exemption (EBF Art. 46)</dt><dd id="outExemption">—</dd></div>
+              <div><dt data-text="rowFamiliar">IMI Familiar deduction</dt><dd id="outFamiliar" dir="ltr">€0.00</dd></div>
+              <div class="dl-subtotal"><dt data-text="rowNetImi">Net annual IMI</dt><dd id="outNetImi" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowAggregateVpt">Aggregate AIMI VPT</dt><dd id="outAggregateVpt" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowAimiAllowance">AIMI tax-free allowance</dt><dd id="outAimiAllowance" dir="ltr">€600,000.00</dd></div>
+              <div><dt data-text="rowAimiTaxable">AIMI taxable excess</dt><dd id="outAimiTaxable" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowAimiTax">AIMI surcharge</dt><dd id="outAimiTax" dir="ltr">€0.00</dd></div>
+              <div class="dl-grand"><dt data-text="rowTotalTax">Total annual property tax</dt><dd id="outTotalTax" dir="ltr">€0.00</dd></div>
+            </dl>
+          </div>
+
+          <div class="schedule-block">
+            <div class="schedule-head">
+              <h2 class="section-heading" data-text="scheduleTitle">Payment Schedule (CIMI Art. 120 &amp; 135-H)</h2>
+              <span id="scheduleRuleHint" class="schedule-rule-hint"></span>
+            </div>
+            <p id="scheduleEmpty" class="muted" data-text="scheduleNone" hidden>No property tax due for the current inputs.</p>
+            <ul id="scheduleList" class="schedule-list tabular"></ul>
+          </div>
+
+          <p class="print-disclaimer" data-text="disclaimer"></p>
+        </article>
+
+        <div class="action-bar">
+          <button id="printBtn" type="button" class="btn-primary" data-text="printBtn">Print / A4 PDF</button>
+          <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copyBtn">Copy summary</button>
+          <button id="exportCsvBtn" type="button" class="btn-secondary" data-text="csvBtn">Export CSV</button>
+        </div>
+
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+
+    <div class="dialog-controls">
+      <label class="lang-wrap">
+        <span class="sr-only" data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="share" type="button" class="btn-secondary" data-text="share">Share calculator</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="guide-body">
+      <h3 data-text="guideTitle">Quick Guide (Portugal · IMI &amp; AIMI)</h3>
+      <p data-text-html="guideSection1"></p>
+      <p data-text-html="guideSection2"></p>
+      <p data-text-html="guideSection3"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+      <div class="danger-zone">
+        <button id="resetDefaultsBtn" type="button" class="btn-ghost-danger" data-text="resetDefaults">Reset to default sample</button>
+      </div>
+    </div>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -139,16 +1247,263 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A) Region-locked PT tool: full UI in Portuguese (pt) and English (en); other languages fall back to en.
+const APP_LANGS = ['pt', 'en'];
+
 const messages = {
+  "pt": {
+    "name": "Português",
+    "appTitle": "Simulador IMI",
+    "pageTitle": "Simulador de IMI e AIMI (Portugal)",
+    "regionTag": "Apenas Portugal (CIMI & EBF)",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda e definições",
+    "close": "Fechar",
+    "share": "Partilhar simulador",
+    "shareCopied": "Ligação copiada para a área de transferência.",
+    "shareFailed": "Não foi possível copiar. Copie o endereço manualmente.",
+    "shareSummary": "Simulador de IMI e AIMI (Portugal) — VPT, taxa municipal 0,30%–0,45%, IMI Familiar, isenção 3 anos e AIMI. 100% local e offline.",
+    "lawReviewBanner": "Tabela fiscal de 2025–2026 sujeita a revisão anual: confirme as taxas municipais mais recentes no Portal das Finanças. A simulação mantém-se operacional.",
+    "tabInputs": "Dados",
+    "tabResults": "Imposto e Prestações",
+    "mobileTotalPrefix": "Total anual estimado",
+    "mobileViewBreakdown": "Ver detalhe →",
+    "scenariosLabel": "Cenários rápidos",
+    "scenarioLisbon": "Família Lisboa (185 mil €)",
+    "scenarioExempt": "Isenção 3 anos (110 mil €)",
+    "scenarioAimi": "Carteira AIMI (750 mil €)",
+    "clearBtn": "Limpar",
+    "clearedToast": "Valores repostos a zero.",
+    "sampleLoadedToast": "Cenário carregado: {name}.",
+    "undo": "Anular",
+    "restoredToast": "Dados repostos.",
+    "secProperty": "1. Imóvel e Taxa Municipal",
+    "vptLabel": "Valor Patrimonial Tributário (VPT, €)",
+    "vptHint": "Consulte a Caderneta Predial no Portal das Finanças.",
+    "useTypeLabel": "Afetação do imóvel",
+    "usePrimary": "HPP (Própria)",
+    "useOther": "Secundária / Outro",
+    "municipalityLabel": "Município (taxa de referência)",
+    "municipalityCustom": "Personalizada (0,30% – 0,45%)",
+    "rateLabel": "Taxa municipal IMI (%)",
+    "rateOutOfRange": "Fora do intervalo padrão urbano (0,30%–0,45%, Art. 112.º CIMI).",
+    "familiarToggle": "Aplicar IMI Familiar (dedução por dependentes)",
+    "familiarDisabledNote": "O IMI Familiar aplica-se apenas a Habitação Própria Permanente.",
+    "dependentsLabel": "Dependentes no agregado",
+    "dep0": "0 (0€)",
+    "dep1": "1 (-30€)",
+    "dep2": "2 (-70€)",
+    "dep3": "3+ (-140€)",
+    "secExemption": "2. Isenção HPP 3 Anos (Art. 46.º EBF)",
+    "exemptionClaimToggle": "Aquisição / construção HPP há ≤ 3 anos",
+    "incomeLabel": "Rendimento bruto anual do agregado (€, opcional)",
+    "incomeHint": "Limite legal: VPT ≤ 125.000 € e rendimento ≤ 153.300 €.",
+    "exemptStatusNone": "Não ativada",
+    "exemptStatusEligible": "Elegível: isenção total (0 € IMI)",
+    "exemptStatusNotHpp": "Inelegível: requer Habitação Própria Permanente",
+    "exemptStatusOverVpt": "Inelegível: VPT acima de 125.000 €",
+    "exemptStatusOverIncome": "Inelegível: rendimento acima de 153.300 €",
+    "exemptStatusZeroVpt": "Indique o VPT do imóvel para validar",
+    "secAimi": "3. Adicional ao IMI (AIMI > 600.000 €)",
+    "aimiOwnershipLabel": "Titularidade / Tributação AIMI",
+    "aimiIndividual": "Pessoa singular (dedução 600.000 €)",
+    "aimiJoint": "Casal / Tributação conjunta (1.200.000 €)",
+    "aimiCompany": "Pessoa coletiva / Empresa (0,40% sem dedução)",
+    "otherVptLabel": "VPT de outros imóveis habitacionais / terrenos (€)",
+    "otherVptHint": "Soma-se ao VPT deste imóvel na liquidação global do AIMI.",
+    "kpiTotalLabel": "Total Anual (IMI + AIMI)",
+    "kpiImiLabel": "IMI Líquido Anual",
+    "kpiAimiLabel": "AIMI Anual",
+    "printSheetTitle": "Resumo de Simulação IMI & AIMI (Portugal)",
+    "printSheetMeta": "Cálculo local · Ano fiscal 2025–2026 (CIMI & EBF)",
+    "breakdownTitle": "Detalhe do Cálculo",
+    "rowVpt": "VPT do imóvel",
+    "rowRate": "Taxa municipal aplicada",
+    "rowGrossImi": "IMI bruto (VPT × taxa)",
+    "rowExemption": "Isenção HPP 3 anos (Art. 46.º EBF)",
+    "rowExemptionApplied": "Isento (100%)",
+    "rowExemptionNA": "Não aplicável",
+    "rowFamiliar": "Dedução IMI Familiar",
+    "rowNetImi": "IMI líquido a pagar",
+    "rowAggregateVpt": "VPT global sujeito a AIMI",
+    "rowAimiAllowance": "Dedução AIMI aplicada",
+    "rowAimiTaxable": "Base tributável AIMI",
+    "rowAimiTax": "AIMI apurado",
+    "rowTotalTax": "Imposto anual total",
+    "scheduleTitle": "Calendário de Pagamento (CIMI Art. 120.º & 135.º-H)",
+    "scheduleNone": "Sem imposto a pagar para os valores atuais.",
+    "scheduleRule1": "IMI ≤ 100 €: prestação única em maio.",
+    "scheduleRule2": "IMI > 100 € e ≤ 500 €: 2 prestações (maio e novembro).",
+    "scheduleRule3": "IMI > 500 €: 3 prestações (maio, agosto e novembro).",
+    "scheduleAimiNote": "AIMI > 0 €: pagamento único em setembro.",
+    "instImiSingle": "IMI · Maio (prestação única)",
+    "instImi1": "1.ª Prestação IMI · Maio",
+    "instImi2": "2.ª Prestação IMI · Agosto",
+    "instImi3": "3.ª Prestação IMI · Novembro",
+    "instImiNov": "2.ª Prestação IMI · Novembro",
+    "instAimiSep": "AIMI · Setembro (prestação única)",
+    "printBtn": "Imprimir / PDF A4",
+    "printToast": "Diálogo de impressão aberto (pode guardar como PDF).",
+    "copyBtn": "Copiar resumo",
+    "copiedToast": "Resumo copiado para a área de transferência.",
+    "copyFailToast": "Não foi possível copiar automaticamente.",
+    "csvBtn": "Exportar CSV",
+    "csvToast": "Ficheiro CSV transferido (UTF-8).",
+    "disclaimer": "Aviso: Apenas para referência e simulação local — não constitui aconselhamento jurídico ou fiscal oficial. Base legal: Código do IMI (CIMI), Estatuto dos Benefícios Fiscais (Art. 46.º EBF) e taxas municipais 2025–2026 da Autoridade Tributária e Aduaneira (AT).",
+    "guideTitle": "Guia Rápido (Portugal · IMI & AIMI)",
+    "guideSection1": "<strong>IMI Anual (0,30% a 0,45%):</strong> Incide sobre o Valor Patrimonial Tributário (VPT) de prédios urbanos. Cada município fixa anualmente a taxa entre 0,30% e 0,45% (Art. 112.º CIMI). Pagamento em 1 (≤ 100 €), 2 (≤ 500 €) ou 3 prestações (> 500 €).",
+    "guideSection2": "<strong>IMI Familiar e Isenção 3 Anos:</strong> Municípios aderentes deduzem <strong>30 €</strong> (1 dependente), <strong>70 €</strong> (2) ou <strong>140 €</strong> (3+) na Habitação Própria Permanente (Art. 112.º-A CIMI). Imóveis HPP adquiridos/construídos até 3 anos podem ter isenção total se VPT ≤ <strong>125.000 €</strong> e rendimento bruto ≤ <strong>153.300 €</strong> (Art. 46.º EBF).",
+    "guideSection3": "<strong>AIMI (> 600.000 €):</strong> Aplica-se ao VPT global de habitação e terrenos para construção: dedução de <strong>600.000 €</strong> (singular) ou <strong>1.200.000 €</strong> (tributação conjunta), com taxas progressivas de 0,7%, 1,0% e 1,5% (empresas: 0,4% sem dedução). Todos os cálculos correm <strong>100% no seu dispositivo</strong>.",
+    "resetDefaults": "Repor definições iniciais",
+    "resetToast": "Simulador reposto para o cenário inicial.",
+    "fatalMessage": "Ocorreu um erro inesperado. Os seus dados mantêm-se locais.",
+    "fatalRecover": "Repor definições e recarregar",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa num novo separador com definições independentes ou transfira o ficheiro HTML. A versão atual mantém-se inalterada.",
+    "openPast": "Abrir",
+    "savePast": "Transferir",
+    "pastAll": "Mostrar todas as versões",
+    "pastLoading": "A carregar…",
+    "pastEmpty": "Ainda não existem versões anteriores.",
+    "pastUnavailable": "Ligue-se à internet e reabra o histórico para tentar novamente.",
+    "installApple": "No Safari, toque em Partilhar → Adicionar ao ecrã principal → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮ e escolha Instalar ou Adicionar ao ecrã principal.",
+    "download": "Transferir HTML offline",
+    "browserUpdates": "O navegador verifica atualizações ao abrir esta página.",
+    "updates": "Para atualizar a aplicação instalada, toque em «Procurar atualizações e instalar». A nova versão aplica-se na próxima abertura.",
+    "downloadHelp": "Guarda esta versão como ficheiro HTML autónomo. Não atualiza a aplicação instalada. Transfira novamente para obter uma versão mais recente.",
+    "fixedVersion": "Este ficheiro HTML nunca se atualiza sozinho, mesmo com internet. Transfira novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa a Taiwan. Se estas pequenas ferramentas facilitarem o seu dia, espero que aproximem um pouco Taiwan do seu coração.",
+    "feedback": "Reportar erro / sugestão / pedido",
+    "moreApps": "Ver outras apps de TaiOne ↗",
+    "moreAppsAria": "Ver outras apps de TaiOne (abre num novo separador)",
+    "checkUpdate": "Procurar atualizações e instalar",
+    "checking": "A procurar…",
+    "latest": "Já tem a versão mais recente.",
+    "updated": "Atualização guardada. Será aplicada na próxima abertura.",
+    "updateFailed": "Falha ao atualizar. Tente novamente com ligação à internet."
+  },
   "en": {
     "name": "English",
+    "appTitle": "PT IMI Calc",
+    "pageTitle": "PT IMI Property Tax Calc (Portugal)",
+    "regionTag": "Portugal Only (CIMI & EBF)",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Settings",
+    "close": "Close",
+    "share": "Share calculator",
+    "shareCopied": "Link copied to clipboard.",
+    "shareFailed": "Unable to copy. Please copy the URL manually.",
+    "shareSummary": "PT IMI Property Tax Calc — Portugal annual IMI (0.30%–0.45%), IMI Familiar (€30/€70/€140), 3-year HPP exemption, and AIMI surcharge. 100% local & offline.",
+    "lawReviewBanner": "2025–2026 tax rules scheduled for annual review: verify current municipal rates on Portal das Finanças. Calculator remains fully operational.",
+    "tabInputs": "Inputs",
+    "tabResults": "Tax & Schedule",
+    "mobileTotalPrefix": "Est. annual total",
+    "mobileViewBreakdown": "View breakdown →",
+    "scenariosLabel": "Quick scenarios",
+    "scenarioLisbon": "Lisbon Family (€185k)",
+    "scenarioExempt": "3-Yr Exempt (€110k)",
+    "scenarioAimi": "AIMI Portfolio (€750k)",
+    "clearBtn": "Clear",
+    "clearedToast": "Inputs cleared to €0.",
+    "sampleLoadedToast": "Loaded scenario: {name}.",
+    "undo": "Undo",
+    "restoredToast": "Previous values restored.",
+    "secProperty": "1. Property & Municipal Rate",
+    "vptLabel": "Taxable Patrimonial Value (VPT, €)",
+    "vptHint": "Found on your Caderneta Predial in Portal das Finanças.",
+    "useTypeLabel": "Property use",
+    "usePrimary": "Primary (HPP)",
+    "useOther": "Secondary / Rental",
+    "municipalityLabel": "Municipality (reference rate)",
+    "municipalityCustom": "Custom (0.30% – 0.45%)",
+    "rateLabel": "Municipal IMI rate (%)",
+    "rateOutOfRange": "Outside standard urban IMI band (0.30%–0.45%, CIMI Art. 112).",
+    "familiarToggle": "Apply IMI Familiar (dependent child deduction)",
+    "familiarDisabledNote": "IMI Familiar applies only to a Primary Permanent Residence (HPP).",
+    "dependentsLabel": "Dependent children in household",
+    "dep0": "0 (€0)",
+    "dep1": "1 (-€30)",
+    "dep2": "2 (-€70)",
+    "dep3": "3+ (-€140)",
+    "secExemption": "2. 3-Year Primary Home Exemption (EBF Art. 46)",
+    "exemptionClaimToggle": "Bought / built ≤ 3 years ago as primary home",
+    "incomeLabel": "Annual gross household income (€, optional)",
+    "incomeHint": "Statutory cap: VPT ≤ €125,000 and gross income ≤ €153,300.",
+    "exemptStatusNone": "Not claimed",
+    "exemptStatusEligible": "Eligible: 100% exempt (€0 IMI)",
+    "exemptStatusNotHpp": "Ineligible: requires Primary Residence (HPP)",
+    "exemptStatusOverVpt": "Ineligible: VPT exceeds €125,000",
+    "exemptStatusOverIncome": "Ineligible: household income exceeds €153,300",
+    "exemptStatusZeroVpt": "Enter a property VPT to check eligibility",
+    "secAimi": "3. AIMI Surcharge (> €600,000 Aggregate VPT)",
+    "aimiOwnershipLabel": "AIMI ownership / filing status",
+    "aimiIndividual": "Individual (€600,000 allowance)",
+    "aimiJoint": "Married / Joint filing (€1,200,000 allowance)",
+    "aimiCompany": "Corporate entity (0.40% flat, no allowance)",
+    "otherVptLabel": "Other PT residential / building-land VPT (€)",
+    "otherVptHint": "Added to this property's VPT when computing aggregate AIMI.",
+    "kpiTotalLabel": "Total Annual Tax (IMI + AIMI)",
+    "kpiImiLabel": "Net Annual IMI",
+    "kpiAimiLabel": "Annual AIMI Surcharge",
+    "printSheetTitle": "Portugal IMI & AIMI Tax Summary",
+    "printSheetMeta": "Local estimate · Tax year 2025–2026 (CIMI & EBF)",
+    "breakdownTitle": "Calculation Breakdown",
+    "rowVpt": "Property VPT",
+    "rowRate": "Municipal rate applied",
+    "rowGrossImi": "Gross IMI (VPT × rate)",
+    "rowExemption": "3-year HPP exemption (EBF Art. 46)",
+    "rowExemptionApplied": "Exempt (100%)",
+    "rowExemptionNA": "Not applied",
+    "rowFamiliar": "IMI Familiar deduction",
+    "rowNetImi": "Net annual IMI",
+    "rowAggregateVpt": "Aggregate AIMI VPT",
+    "rowAimiAllowance": "AIMI tax-free allowance",
+    "rowAimiTaxable": "AIMI taxable excess",
+    "rowAimiTax": "AIMI surcharge",
+    "rowTotalTax": "Total annual property tax",
+    "scheduleTitle": "Payment Schedule (CIMI Art. 120 & 135-H)",
+    "scheduleNone": "No property tax due for the current inputs.",
+    "scheduleRule1": "IMI ≤ €100: single installment in May.",
+    "scheduleRule2": "IMI > €100 and ≤ €500: 2 installments (May & November).",
+    "scheduleRule3": "IMI > €500: 3 installments (May, August & November).",
+    "scheduleAimiNote": "AIMI > €0: single installment in September.",
+    "instImiSingle": "IMI · May (single payment)",
+    "instImi1": "IMI 1st Installment · May",
+    "instImi2": "IMI 2nd Installment · August",
+    "instImi3": "IMI 3rd Installment · November",
+    "instImiNov": "IMI 2nd Installment · November",
+    "instAimiSep": "AIMI · September (single payment)",
+    "printBtn": "Print / A4 PDF",
+    "printToast": "Print dialog opened (save as PDF).",
+    "copyBtn": "Copy summary",
+    "copiedToast": "Tax summary copied to clipboard.",
+    "copyFailToast": "Unable to copy automatically.",
+    "csvBtn": "Export CSV",
+    "csvToast": "CSV file downloaded (UTF-8).",
+    "disclaimer": "Disclaimer: For local calculation reference only — not formal legal or tax advice. Legal basis: Portugal CIMI, Estatuto dos Benefícios Fiscais (EBF Art. 46), and 2025–2026 municipal rates from Autoridade Tributária e Aduaneira (AT).",
+    "guideTitle": "Quick Guide (Portugal · IMI & AIMI)",
+    "guideSection1": "<strong>Annual IMI (0.30% – 0.45%):</strong> Levied on the Taxable Patrimonial Value (VPT) of urban properties. Municipalities set rates annually within 0.30%–0.45% (CIMI Art. 112). Paid in 1 (≤ €100), 2 (≤ €500), or 3 (> €500) installments.",
+    "guideSection2": "<strong>IMI Familiar & 3-Year Exemption:</strong> Participating municipalities deduct <strong>€30</strong> (1 child), <strong>€70</strong> (2), or <strong>€140</strong> (3+) for a primary home (CIMI Art. 112-A). New/bought primary homes ≤ 3 years qualify for full IMI exemption if VPT ≤ <strong>€125,000</strong> and gross household income ≤ <strong>€153,300</strong> (EBF Art. 46).",
+    "guideSection3": "<strong>AIMI Surcharge (> €600k):</strong> Applies to aggregate residential/building-land VPT above <strong>€600,000</strong> (individual) or <strong>€1,200,000</strong> (joint filing) at progressive rates of 0.7%, 1.0%, and 1.5% (companies: 0.4% flat from €0). All calculations stay <strong>100% local in your browser</strong>.",
+    "resetDefaults": "Reset to default sample",
+    "resetToast": "Reset to default sample.",
+    "fatalMessage": "An unexpected error occurred. Your data remains local.",
+    "fatalRecover": "Reset settings & reload",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1513,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -173,638 +1524,17 @@ const messages = {
     "feedback": "Report issue / suggestion / wish",
     "moreApps": "More apps by TaiOne ↗",
     "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -813,48 +1543,616 @@ function detectLanguage(preferences, language) {
   return matchLanguage(primary) || 'en';
 }
 
-if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+if (typeof module !== 'undefined') module.exports = { APP_LANGS, messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Machine-readable Portugal property tax metadata (R130 / R196).
+const LAW_META = Object.freeze({
+  region: 'PT',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Autoridade Tributária e Aduaneira (AT) — CIMI & EBF',
+  officialUrl: 'https://info.portaldasfinancas.gov.pt/'
+});
+
+const STATUTORY_IMI_MIN_BPS = 30; // 0.30%
+const STATUTORY_IMI_MAX_BPS = 45; // 0.45%
+const EXEMPTION_MAX_VPT_CENTS = 12_500_000; // €125,000.00 (EBF Art. 46.º)
+const EXEMPTION_MAX_INCOME_CENTS = 15_330_000; // €153,300.00 (EBF Art. 46.º)
+const IMI_FAMILIAR_CENTS = Object.freeze({ 0: 0, 1: 3000, 2: 7000, 3: 14000 }); // €0 / €30 / €70 / €140
+
+const MUNICIPALITY_PRESETS = Object.freeze([
+  { id: 'lisboa', name: 'Lisboa', rateBps: 30 },
+  { id: 'porto', name: 'Porto', rateBps: 30 },
+  { id: 'sintra', name: 'Sintra', rateBps: 30 },
+  { id: 'coimbra', name: 'Coimbra', rateBps: 30 },
+  { id: 'funchal', name: 'Funchal', rateBps: 30 },
+  { id: 'cascais', name: 'Cascais', rateBps: 32 },
+  { id: 'braga', name: 'Braga', rateBps: 34 },
+  { id: 'faro', name: 'Faro', rateBps: 35 },
+  { id: 'almada', name: 'Almada', rateBps: 36 },
+  { id: 'gaia', name: 'Vila Nova de Gaia', rateBps: 37 },
+  { id: 'custom', name: null, rateBps: null }
+]);
+
+const SCENARIOS = Object.freeze({
+  lisbonFamily: Object.freeze({
+    vptEuros: '185000',
+    isPrimaryHome: true,
+    municipality: 'lisboa',
+    ratePct: '0.30',
+    imiFamiliarEnabled: true,
+    dependents: 1,
+    exemptionClaimed: false,
+    householdIncomeEuros: '',
+    aimiOwnership: 'individual',
+    otherVptEuros: ''
+  }),
+  starterExempt: Object.freeze({
+    vptEuros: '110000',
+    isPrimaryHome: true,
+    municipality: 'porto',
+    ratePct: '0.30',
+    imiFamiliarEnabled: true,
+    dependents: 0,
+    exemptionClaimed: true,
+    householdIncomeEuros: '42000',
+    aimiOwnership: 'individual',
+    otherVptEuros: ''
+  }),
+  aimiPortfolio: Object.freeze({
+    vptEuros: '480000',
+    isPrimaryHome: true,
+    municipality: 'cascais',
+    ratePct: '0.32',
+    imiFamiliarEnabled: true,
+    dependents: 2,
+    exemptionClaimed: false,
+    householdIncomeEuros: '',
+    aimiOwnership: 'individual',
+    otherVptEuros: '270000'
+  })
+});
+
+function parseUtcDateMs(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function isLawReviewDue(meta = LAW_META, nowMs = Date.now()) {
+  const dueMs = parseUtcDateMs(meta && meta.reviewDue);
+  if (!Number.isFinite(dueMs)) return false;
+  const d = new Date(nowMs);
+  const todayUtcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return todayUtcMs > dueMs;
+}
+
+function parseLocaleDecimal(raw) {
+  const cleaned = String(raw ?? '').trim().replace(/\s+/g, '').replace(/€/g, '');
+  if (!cleaned) return null;
+  // Support both "185,000.50" / "185.000,50" / "0,32" / "0.32"
+  let normalized = cleaned;
+  const hasComma = normalized.includes(',');
+  const hasDot = normalized.includes('.');
+  if (hasComma && hasDot) {
+    if (normalized.lastIndexOf(',') > normalized.lastIndexOf('.')) {
+      normalized = normalized.replaceAll('.', '').replace(',', '.');
+    } else {
+      normalized = normalized.replaceAll(',', '');
+    }
+  } else if (hasComma) {
+    const parts = normalized.split(',');
+    if (parts.length === 2 && parts[1].length <= 2) {
+      normalized = parts[0] + '.' + parts[1];
+    } else if (parts.every((p, idx) => idx === 0 ? /^\d{1,3}$/.test(p) : /^\d{3}$/.test(p))) {
+      normalized = parts.join('');
+    } else {
+      normalized = normalized.replace(',', '.');
+    }
+  } else if (hasDot) {
+    const parts = normalized.split('.');
+    if (parts.length > 2 && parts.slice(1).every(p => /^\d{3}$/.test(p))) {
+      normalized = parts.join('');
+    }
+  }
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return NaN;
+  const value = Number(normalized);
+  return Number.isFinite(value) ? value : NaN;
+}
+
+function parseEuroToCents(raw) {
+  const value = parseLocaleDecimal(raw);
+  if (value === null) return 0;
+  if (!Number.isFinite(value) || value < 0) return 0;
+  return Math.round(value * 100);
+}
+
+function parseOptionalEuroToCents(raw) {
+  if (!String(raw ?? '').trim()) return null;
+  const value = parseLocaleDecimal(raw);
+  if (value === null || !Number.isFinite(value) || value < 0) return null;
+  return Math.round(value * 100);
+}
+
+function parseRateToBps(raw) {
+  const value = parseLocaleDecimal(raw);
+  if (value === null || !Number.isFinite(value)) return STATUTORY_IMI_MIN_BPS;
+  const bps = Math.round(value * 100);
+  return Math.max(0, Math.min(200, bps));
+}
+
+function formatEuroCents(cents, lang = 'en') {
+  const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+  const locale = lang === 'pt' ? 'pt-PT' : 'en-IE';
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(safe / 100);
+  } catch {
+    return '€' + (safe / 100).toFixed(2);
+  }
+}
+
+function formatPctFromBps(bps) {
+  return (bps / 100).toFixed(2) + '%';
+}
+
+function splitInstallmentsExact(totalCents, months, year) {
+  const count = months.length;
+  if (totalCents <= 0 || count === 0) return [];
+  const base = Math.floor(totalCents / count);
+  const remainder = totalCents % count;
+  return months.map((monthIndex, idx) => {
+    // Place remainder cents on earliest installment(s) so exact sum === totalCents.
+    const cents = base + (idx < remainder ? 1 : 0);
+    const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    return {
+      monthIndex,
+      dueDateUtcMs: Date.UTC(year, monthIndex, lastDay),
+      cents
+    };
+  });
+}
+
+function computeAimi(aggregateVptCents, ownership) {
+  if (aggregateVptCents <= 0) {
+    return {
+      ownership,
+      allowanceCents: ownership === 'joint' ? 120_000_000 : ownership === 'company' ? 0 : 60_000_000,
+      taxableCents: 0,
+      aimiCents: 0,
+      brackets: []
+    };
+  }
+  if (ownership === 'company') {
+    const taxCents = Math.round(aggregateVptCents * 40 / 10000);
+    return {
+      ownership,
+      allowanceCents: 0,
+      taxableCents: aggregateVptCents,
+      aimiCents: taxCents,
+      brackets: [
+        { key: 'companyFlat', fromCents: 0, toCents: null, rateBps: 40, baseCents: aggregateVptCents, taxCents }
+      ]
+    };
+  }
+  const mult = ownership === 'joint' ? 2 : 1;
+  const t1 = 60_000_000 * mult;
+  const t2 = 100_000_000 * mult;
+  const t3 = 200_000_000 * mult;
+  const defs = [
+    { key: 'tier1', fromCents: t1, toCents: t2, rateBps: 70 },
+    { key: 'tier2', fromCents: t2, toCents: t3, rateBps: 100 },
+    { key: 'tier3', fromCents: t3, toCents: null, rateBps: 150 }
+  ];
+  const brackets = [];
+  let aimiCents = 0;
+  for (const d of defs) {
+    if (aggregateVptCents <= d.fromCents) {
+      brackets.push({ ...d, baseCents: 0, taxCents: 0 });
+      continue;
+    }
+    const upper = d.toCents === null ? aggregateVptCents : Math.min(aggregateVptCents, d.toCents);
+    const baseCents = Math.max(0, upper - d.fromCents);
+    const taxCents = Math.round(baseCents * d.rateBps / 10000);
+    aimiCents += taxCents;
+    brackets.push({ ...d, baseCents, taxCents });
+  }
+  return {
+    ownership,
+    allowanceCents: t1,
+    taxableCents: Math.max(0, aggregateVptCents - t1),
+    aimiCents,
+    brackets
+  };
+}
+
+function computeImiAndAimi(input, refYear = 2026) {
+  const vptCents = parseEuroToCents(input.vptEuros);
+  const otherVptCents = parseEuroToCents(input.otherVptEuros);
+  const aggregateVptCents = vptCents + otherVptCents;
+  const isPrimaryHome = Boolean(input.isPrimaryHome);
+  const rateBps = parseRateToBps(input.ratePct);
+  const outOfStandardBand = rateBps < STATUTORY_IMI_MIN_BPS || rateBps > STATUTORY_IMI_MAX_BPS;
+
+  const grossImiCents = Math.round(vptCents * rateBps / 10000);
+
+  const exemptionClaimed = Boolean(input.exemptionClaimed);
+  const householdIncomeCents = parseOptionalEuroToCents(input.householdIncomeEuros);
+  let exemptionReason = 'not_claimed';
+  let exemptionEligible = false;
+  if (exemptionClaimed) {
+    if (!isPrimaryHome) {
+      exemptionReason = 'not_hpp';
+    } else if (vptCents > EXEMPTION_MAX_VPT_CENTS) {
+      exemptionReason = 'vpt_over_125k';
+    } else if (householdIncomeCents !== null && householdIncomeCents > EXEMPTION_MAX_INCOME_CENTS) {
+      exemptionReason = 'income_over_153k';
+    } else if (vptCents > 0) {
+      exemptionEligible = true;
+      exemptionReason = 'eligible';
+    } else {
+      exemptionReason = 'zero_vpt';
+    }
+  }
+
+  const dependents = Math.max(0, Math.min(3, Number(input.dependents) || 0));
+  const imiFamiliarRequested = Boolean(input.imiFamiliarEnabled);
+  const imiFamiliarApplies = isPrimaryHome && imiFamiliarRequested && !exemptionEligible && vptCents > 0;
+  const rawFamiliarCents = imiFamiliarApplies ? (IMI_FAMILIAR_CENTS[dependents] || 0) : 0;
+  const imiFamiliarDeductionCents = Math.min(grossImiCents, rawFamiliarCents);
+
+  const netImiCents = exemptionEligible ? 0 : Math.max(0, grossImiCents - imiFamiliarDeductionCents);
+
+  // CIMI Art. 120.º: <= €100 (1 in May), €100.01–€500 (2 in May/Nov), > €500 (3 in May/Aug/Nov)
+  let imiMonths = [];
+  if (netImiCents > 0) {
+    if (netImiCents <= 10_000) imiMonths = [4];
+    else if (netImiCents <= 50_000) imiMonths = [4, 10];
+    else imiMonths = [4, 7, 10];
+  }
+  const imiInstallments = splitInstallmentsExact(netImiCents, imiMonths, refYear);
+
+  const ownership = ['individual', 'joint', 'company'].includes(input.aimiOwnership)
+    ? input.aimiOwnership
+    : 'individual';
+  const aimi = computeAimi(aggregateVptCents, ownership);
+  const aimiInstallments = splitInstallmentsExact(aimi.aimiCents, aimi.aimiCents > 0 ? [8] : [], refYear);
+
+  const totalAnnualTaxCents = netImiCents + aimi.aimiCents;
+
+  return {
+    vptCents,
+    otherVptCents,
+    aggregateVptCents,
+    isPrimaryHome,
+    rateBps,
+    outOfStandardBand,
+    grossImiCents,
+    exemption: {
+      claimed: exemptionClaimed,
+      eligible: exemptionEligible,
+      reason: exemptionReason,
+      householdIncomeCents
+    },
+    imiFamiliar: {
+      requested: imiFamiliarRequested,
+      applies: imiFamiliarApplies,
+      dependents,
+      deductionCents: imiFamiliarDeductionCents
+    },
+    netImiCents,
+    imiInstallments,
+    aimi,
+    aimiInstallments,
+    totalAnnualTaxCents
+  };
+}
+
+function escapeCsvCell(value) {
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/[",\r\n]/.test(s)) return '"' + s.replaceAll('"', '""') + '"';
+  return s;
+}
+
+function buildCsvReport(rows) {
+  const lines = rows.map(row => row.map(escapeCsvCell).join(','));
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    MUNICIPALITY_PRESETS,
+    SCENARIOS,
+    STATUTORY_IMI_MIN_BPS,
+    STATUTORY_IMI_MAX_BPS,
+    EXEMPTION_MAX_VPT_CENTS,
+    EXEMPTION_MAX_INCOME_CENTS,
+    IMI_FAMILIAR_CENTS,
+    parseUtcDateMs,
+    isLawReviewDue,
+    parseLocaleDecimal,
+    parseEuroToCents,
+    parseOptionalEuroToCents,
+    parseRateToBps,
+    formatEuroCents,
+    formatPctFromBps,
+    splitInstallmentsExact,
+    computeAimi,
+    computeImiAndAimi,
+    escapeCsvCell,
+    buildCsvReport
+  };
+}
 </script>
 <script>
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'pt-imi-calc.language';
+const langStorageKey = 'pt-imi-calc.language';
+const stateStorageKey = 'pt-imi-calc.state';
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+let undoHandler = null;
+
+function hideToast() {
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+  undoHandler = null;
+  if (toastUndo) toastUndo.hidden = true;
+}
+
+function showToast(message, options = {}) {
+  const durationMs = options.durationMs ?? (options.onUndo ? 4200 : 1900);
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  undoHandler = typeof options.onUndo === 'function' ? options.onUndo : null;
+  if (toastUndo) {
+    toastUndo.hidden = !undoHandler;
+  }
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
+  toastTimer = setTimeout(hideToast, durationMs);
 }
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    const fn = undoHandler;
+    hideToast();
+    if (fn) fn();
+  };
+}
+
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
+
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function cloneDefaultState() {
+  return { ...SCENARIOS.lisbonFamily };
+}
+
+function sanitizeState(raw) {
+  const def = cloneDefaultState();
+  if (!raw || typeof raw !== 'object') return def;
+  return {
+    vptEuros: typeof raw.vptEuros === 'string' ? raw.vptEuros : def.vptEuros,
+    isPrimaryHome: typeof raw.isPrimaryHome === 'boolean' ? raw.isPrimaryHome : def.isPrimaryHome,
+    municipality: MUNICIPALITY_PRESETS.some(m => m.id === raw.municipality) ? raw.municipality : def.municipality,
+    ratePct: typeof raw.ratePct === 'string' ? raw.ratePct : def.ratePct,
+    imiFamiliarEnabled: typeof raw.imiFamiliarEnabled === 'boolean' ? raw.imiFamiliarEnabled : def.imiFamiliarEnabled,
+    dependents: [0, 1, 2, 3].includes(Number(raw.dependents)) ? Number(raw.dependents) : def.dependents,
+    exemptionClaimed: typeof raw.exemptionClaimed === 'boolean' ? raw.exemptionClaimed : def.exemptionClaimed,
+    householdIncomeEuros: typeof raw.householdIncomeEuros === 'string' ? raw.householdIncomeEuros : def.householdIncomeEuros,
+    aimiOwnership: ['individual', 'joint', 'company'].includes(raw.aimiOwnership) ? raw.aimiOwnership : def.aimiOwnership,
+    otherVptEuros: typeof raw.otherVptEuros === 'string' ? raw.otherVptEuros : def.otherVptEuros
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateStorageKey);
+    if (!raw) return cloneDefaultState();
+    return sanitizeState(JSON.parse(raw));
+  } catch {
+    return cloneDefaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+let state = loadState();
+let lastResult = null;
+
+function isSafeToReload() {
+  return state.vptEuros === SCENARIOS.lisbonFamily.vptEuros &&
+    state.otherVptEuros === '' &&
+    !state.exemptionClaimed;
+}
+if (typeof window !== 'undefined') window.isSafeToReload = isSafeToReload;
+
+function activeLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function syncFormFromState() {
+  el('vptInput').value = state.vptEuros;
+  el('municipalitySelect').value = state.municipality;
+  el('rateInput').value = state.ratePct;
+  el('imiFamiliarEnabled').checked = state.imiFamiliarEnabled;
+  el('exemptionClaimed').checked = state.exemptionClaimed;
+  el('householdIncomeInput').value = state.householdIncomeEuros;
+  el('aimiOwnershipSelect').value = state.aimiOwnership;
+  el('otherVptInput').value = state.otherVptEuros;
+}
+
+function updateLawBanner() {
+  const banner = el('lawAlertBanner');
+  if (banner) {
+    banner.hidden = !isLawReviewDue(LAW_META, Date.now());
+  }
+}
+
+function renderCalculation() {
+  const lang = activeLang();
+  const t = messages[lang] || messages.en;
+  const res = computeImiAndAimi(state, 2026);
+  lastResult = res;
+  const fmt = cents => formatEuroCents(cents, lang);
+
+  // Segmented buttons state
+  el('useHppBtn').classList.toggle('is-selected', state.isPrimaryHome);
+  el('useHppBtn').setAttribute('aria-pressed', String(state.isPrimaryHome));
+  el('useOtherBtn').classList.toggle('is-selected', !state.isPrimaryHome);
+  el('useOtherBtn').setAttribute('aria-pressed', String(!state.isPrimaryHome));
+
+  const famCheckbox = el('imiFamiliarEnabled');
+  famCheckbox.disabled = !state.isPrimaryHome;
+  el('dependentsWrap').hidden = !state.isPrimaryHome || !state.imiFamiliarEnabled;
+  el('familiarDisabledNote').hidden = state.isPrimaryHome;
+
+  const depButtons = [el('dep0Btn'), el('dep1Btn'), el('dep2Btn'), el('dep3Btn')];
+  depButtons.forEach((btn, idx) => {
+    const active = state.dependents === idx;
+    btn.classList.toggle('is-selected', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  el('rateWarnNote').hidden = !res.outOfStandardBand;
+
+  // Exemption badge
+  const exPill = el('exemptionPill');
+  exPill.classList.remove('is-ok', 'is-warn');
+  const reasonMap = {
+    not_claimed: 'exemptStatusNone',
+    eligible: 'exemptStatusEligible',
+    not_hpp: 'exemptStatusNotHpp',
+    vpt_over_125k: 'exemptStatusOverVpt',
+    income_over_153k: 'exemptStatusOverIncome',
+    zero_vpt: 'exemptStatusZeroVpt'
+  };
+  const exKey = reasonMap[res.exemption.reason] || 'exemptStatusNone';
+  exPill.textContent = t[exKey];
+  if (res.exemption.eligible) exPill.classList.add('is-ok');
+  else if (res.exemption.claimed) exPill.classList.add('is-warn');
+
+  // AIMI badge
+  const aimiPill = el('aimiSummaryPill');
+  aimiPill.textContent = fmt(res.aimi.aimiCents);
+  aimiPill.classList.toggle('is-warn', res.aimi.aimiCents > 0);
+
+  // KPI & mobile strip
+  el('mobileTotalValue').textContent = fmt(res.totalAnnualTaxCents);
+  el('kpiTotalValue').textContent = fmt(res.totalAnnualTaxCents);
+  el('kpiImiValue').textContent = fmt(res.netImiCents);
+  el('kpiAimiValue').textContent = fmt(res.aimi.aimiCents);
+
+  // Breakdown rows
+  el('outVpt').textContent = fmt(res.vptCents);
+  el('outRate').textContent = formatPctFromBps(res.rateBps);
+  el('outGrossImi').textContent = fmt(res.grossImiCents);
+  el('outExemption').textContent = res.exemption.eligible ? t.rowExemptionApplied : t.rowExemptionNA;
+  el('outFamiliar').textContent = res.imiFamiliar.deductionCents > 0
+    ? '-' + fmt(res.imiFamiliar.deductionCents)
+    : fmt(0);
+  el('outNetImi').textContent = fmt(res.netImiCents);
+  el('outAggregateVpt').textContent = fmt(res.aggregateVptCents);
+  el('outAimiAllowance').textContent = fmt(res.aimi.allowanceCents);
+  el('outAimiTaxable').textContent = fmt(res.aimi.taxableCents);
+  el('outAimiTax').textContent = fmt(res.aimi.aimiCents);
+  el('outTotalTax').textContent = fmt(res.totalAnnualTaxCents);
+
+  // Payment schedule
+  const list = el('scheduleList');
+  list.replaceChildren();
+  const hasAnyTax = res.netImiCents > 0 || res.aimi.aimiCents > 0;
+  el('scheduleEmpty').hidden = hasAnyTax;
+
+  let ruleHint = '';
+  if (res.netImiCents > 0) {
+    if (res.imiInstallments.length === 1) ruleHint = t.scheduleRule1;
+    else if (res.imiInstallments.length === 2) ruleHint = t.scheduleRule2;
+    else ruleHint = t.scheduleRule3;
+  }
+  if (res.aimi.aimiCents > 0) {
+    ruleHint = ruleHint ? ruleHint + ' ' + t.scheduleAimiNote : t.scheduleAimiNote;
+  }
+  el('scheduleRuleHint').textContent = ruleHint;
+
+  const imiLabels = res.imiInstallments.length === 1
+    ? [t.instImiSingle]
+    : res.imiInstallments.length === 2
+      ? [t.instImi1, t.instImiNov]
+      : [t.instImi1, t.instImi2, t.instImi3];
+
+  res.imiInstallments.forEach((inst, idx) => {
+    const li = document.createElement('li');
+    const lbl = document.createElement('span');
+    lbl.textContent = imiLabels[idx] || t.instImi1;
+    const val = document.createElement('strong');
+    val.dir = 'ltr';
+    val.textContent = fmt(inst.cents);
+    li.append(lbl, val);
+    list.append(li);
+  });
+
+  if (res.aimiInstallments.length > 0) {
+    const li = document.createElement('li');
+    const lbl = document.createElement('span');
+    lbl.textContent = t.instAimiSep;
+    const val = document.createElement('strong');
+    val.dir = 'ltr';
+    val.textContent = fmt(res.aimiInstallments[0].cents);
+    li.append(lbl, val);
+    list.append(li);
+  }
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
+  const code = activeLang();
+  const t = messages[code] || messages.en;
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.pageTitle;
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-text-html]')) {
+    const key = node.dataset.textHtml;
+    if (Object.hasOwn(t, key)) node.innerHTML = t[key];
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
@@ -863,70 +2161,311 @@ function translate() {
     const params = new URLSearchParams({ app: 'pt-imi-calc', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  updateLawBanner();
+  renderCalculation();
 }
+
+// Tab switching (mobile < 960px)
+function setActiveTab(tab) {
+  const showInputs = tab === 'inputs';
+  el('tabInputs').setAttribute('aria-selected', String(showInputs));
+  el('tabResults').setAttribute('aria-selected', String(!showInputs));
+  el('panelInputs').classList.toggle('is-active', showInputs);
+  el('panelResults').classList.toggle('is-active', !showInputs);
+}
+
+el('tabInputs').onclick = () => setActiveTab('inputs');
+el('tabResults').onclick = () => setActiveTab('results');
+el('jumpResultsBtn').onclick = () => setActiveTab('results');
+
+// Form input bindings (live oninput)
+el('vptInput').oninput = e => {
+  state.vptEuros = e.target.value;
+  saveState();
+  renderCalculation();
+};
+
+el('useHppBtn').onclick = () => {
+  state.isPrimaryHome = true;
+  saveState();
+  renderCalculation();
+};
+
+el('useOtherBtn').onclick = () => {
+  state.isPrimaryHome = false;
+  saveState();
+  renderCalculation();
+};
+
+el('municipalitySelect').onchange = e => {
+  const id = e.target.value;
+  state.municipality = id;
+  const preset = MUNICIPALITY_PRESETS.find(m => m.id === id);
+  if (preset && preset.rateBps !== null) {
+    state.ratePct = (preset.rateBps / 100).toFixed(2);
+    el('rateInput').value = state.ratePct;
+  }
+  saveState();
+  renderCalculation();
+};
+
+el('rateInput').oninput = e => {
+  state.ratePct = e.target.value;
+  state.municipality = 'custom';
+  el('municipalitySelect').value = 'custom';
+  saveState();
+  renderCalculation();
+};
+
+el('imiFamiliarEnabled').onchange = e => {
+  state.imiFamiliarEnabled = e.target.checked;
+  saveState();
+  renderCalculation();
+};
+
+[el('dep0Btn'), el('dep1Btn'), el('dep2Btn'), el('dep3Btn')].forEach((btn, idx) => {
+  btn.onclick = () => {
+    state.dependents = idx;
+    saveState();
+    renderCalculation();
+  };
+});
+
+el('exemptionClaimed').onchange = e => {
+  state.exemptionClaimed = e.target.checked;
+  saveState();
+  renderCalculation();
+};
+
+el('householdIncomeInput').oninput = e => {
+  state.householdIncomeEuros = e.target.value;
+  saveState();
+  renderCalculation();
+};
+
+el('aimiOwnershipSelect').onchange = e => {
+  state.aimiOwnership = e.target.value;
+  saveState();
+  renderCalculation();
+};
+
+el('otherVptInput').oninput = e => {
+  state.otherVptEuros = e.target.value;
+  saveState();
+  renderCalculation();
+};
+
+// Scenarios & Reset with Undo
+function applyScenario(scenarioKey, labelKey) {
+  const prev = { ...state };
+  state = { ...SCENARIOS[scenarioKey] };
+  el('exemptionSection').open = state.exemptionClaimed;
+  el('aimiSection').open = Boolean(state.otherVptEuros);
+  saveState();
+  syncFormFromState();
+  renderCalculation();
+  const t = messages[activeLang()] || messages.en;
+  showToast(t.sampleLoadedToast.replace('{name}', t[labelKey]), {
+    onUndo: () => {
+      state = prev;
+      saveState();
+      syncFormFromState();
+      renderCalculation();
+      showToast((messages[activeLang()] || messages.en).restoredToast);
+    }
+  });
+}
+
+el('presetLisbonBtn').onclick = () => applyScenario('lisbonFamily', 'scenarioLisbon');
+el('presetExemptBtn').onclick = () => applyScenario('starterExempt', 'scenarioExempt');
+el('presetAimiBtn').onclick = () => applyScenario('aimiPortfolio', 'scenarioAimi');
+
+el('clearAllBtn').onclick = () => {
+  const prev = { ...state };
+  state = {
+    ...cloneDefaultState(),
+    vptEuros: '',
+    exemptionClaimed: false,
+    householdIncomeEuros: '',
+    otherVptEuros: '',
+    dependents: 0
+  };
+  saveState();
+  syncFormFromState();
+  renderCalculation();
+  const t = messages[activeLang()] || messages.en;
+  showToast(t.clearedToast, {
+    onUndo: () => {
+      state = prev;
+      saveState();
+      syncFormFromState();
+      renderCalculation();
+      showToast((messages[activeLang()] || messages.en).restoredToast);
+    }
+  });
+};
+
+el('resetDefaultsBtn').onclick = () => {
+  const prev = { ...state };
+  state = cloneDefaultState();
+  el('exemptionSection').open = false;
+  el('aimiSection').open = false;
+  saveState();
+  syncFormFromState();
+  renderCalculation();
+  const t = messages[activeLang()] || messages.en;
+  showToast(t.resetToast, {
+    onUndo: () => {
+      state = prev;
+      saveState();
+      syncFormFromState();
+      renderCalculation();
+      showToast((messages[activeLang()] || messages.en).restoredToast);
+    }
+  });
+};
+
+// Safe clipboard copy with execCommand('copy') fallback (R151 / R189)
+async function copyTextSafely(text, okMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? okMsg : failMsg);
+    return ok;
+  } catch {
+    showToast(failMsg);
+    return false;
+  }
+}
+
+el('printBtn').onclick = () => {
+  const t = messages[activeLang()] || messages.en;
+  showToast(t.printToast);
+  if (typeof window.print === 'function') window.print();
+};
+
+el('copySummaryBtn').onclick = async () => {
+  const lang = activeLang();
+  const t = messages[lang] || messages.en;
+  const res = lastResult || computeImiAndAimi(state, 2026);
+  const fmt = cents => formatEuroCents(cents, lang);
+  const lines = [
+    t.printSheetTitle,
+    `${t.rowVpt}: ${fmt(res.vptCents)}`,
+    `${t.rowRate}: ${formatPctFromBps(res.rateBps)}`,
+    `${t.rowGrossImi}: ${fmt(res.grossImiCents)}`,
+    `${t.rowExemption}: ${res.exemption.eligible ? t.rowExemptionApplied : t.rowExemptionNA}`,
+    `${t.rowFamiliar}: ${res.imiFamiliar.deductionCents > 0 ? '-' + fmt(res.imiFamiliar.deductionCents) : fmt(0)}`,
+    `${t.rowNetImi}: ${fmt(res.netImiCents)}`,
+    `${t.rowAimiTax}: ${fmt(res.aimi.aimiCents)}`,
+    `${t.rowTotalTax}: ${fmt(res.totalAnnualTaxCents)}`
+  ];
+  await copyTextSafely(lines.join('\n'), t.copiedToast, t.copyFailToast);
+};
+
+el('exportCsvBtn').onclick = () => {
+  const lang = activeLang();
+  const t = messages[lang] || messages.en;
+  const res = lastResult || computeImiAndAimi(state, 2026);
+  const fmt = cents => formatEuroCents(cents, lang);
+  const rows = [
+    ['Item', 'Value'],
+    [t.rowVpt, fmt(res.vptCents)],
+    [t.rowRate, formatPctFromBps(res.rateBps)],
+    [t.rowGrossImi, fmt(res.grossImiCents)],
+    [t.rowExemption, res.exemption.eligible ? t.rowExemptionApplied : t.rowExemptionNA],
+    [t.rowFamiliar, res.imiFamiliar.deductionCents > 0 ? '-' + fmt(res.imiFamiliar.deductionCents) : fmt(0)],
+    [t.rowNetImi, fmt(res.netImiCents)],
+    [t.rowAggregateVpt, fmt(res.aggregateVptCents)],
+    [t.rowAimiAllowance, fmt(res.aimi.allowanceCents)],
+    [t.rowAimiTaxable, fmt(res.aimi.taxableCents)],
+    [t.rowAimiTax, fmt(res.aimi.aimiCents)],
+    [t.rowTotalTax, fmt(res.totalAnnualTaxCents)]
+  ];
+  const csv = buildCsvReport(rows);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', 'pt-imi-summary.csv');
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(t.csvToast);
+};
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(langStorageKey, choice);
+    else localStorage.removeItem(langStorageKey);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
+
 const shareBtn = el('share');
 if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
   shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
+    const t = messages[activeLang()] || messages.en;
     const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
     const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
+    const text = t.shareSummary;
+    const payload = url ? `${text} — ${url}` : text;
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        await navigator.share(url ? { title, text, url } : { title, text });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
+    await copyTextSafely(payload, t.shareCopied, t.shareFailed);
   };
 }
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+el('fatalRecoverBtn').onclick = () => {
+  try {
+    localStorage.removeItem(stateStorageKey);
+    localStorage.removeItem(langStorageKey);
+  } catch {}
+  state = cloneDefaultState();
+  choice = undefined;
+  syncFormFromState();
+  translate();
+  const b = el('fatalBanner');
+  if (b) b.hidden = true;
+};
+
+window.addEventListener('error', () => {
+  const b = el('fatalBanner');
+  if (b) b.hidden = false;
+});
+
+syncFormFromState();
+translate();
 </script>
 </body>
 </html>

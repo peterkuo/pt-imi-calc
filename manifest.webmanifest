@@ -1,6 +1,6 @@
 {
-  "name": "pt-imi-calc",
-  "short_name": "pt-imi-calc",
+  "name": "PT IMI Property Tax Calc",
+  "short_name": "PT IMI Calc",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

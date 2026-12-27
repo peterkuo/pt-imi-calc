@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pt-imi-calc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Calculate Portugal annual IMI property tax (VPT × 0.30%–0.45%), IMI Familiar child deduction (€30/€70/€140), 3-year primary home exemption (VPT ≤ €125k), and AIMI surcharge (> €600k). 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pt-imi-calc">
-  <meta property="og:description" content="pt-imi-calc — a simple offline counter for phones, tablets and desktops.">
-  <title>pt-imi-calc</title>
+  <meta property="og:title" content="PT IMI Property Tax Calc (Portugal)">
+  <meta property="og:description" content="Portugal annual IMI, IMI Familiar (€30/€70/€140), 3-year HPP exemption (VPT ≤ €125k), and AIMI surcharge (> €600k) calculator with payment schedule and A4 summary.">
+  <title>PT IMI Property Tax Calc (Portugal)</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,29 +25,255 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">An unexpected error occurred. Your data remains local.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset settings &amp; reload</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">pt-imi-calc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V20h14V9.5"/>
+            <path d="M9.5 16l5-5"/>
+            <circle cx="9.75" cy="11.25" r="0.75" fill="currentColor" stroke="none"/>
+            <circle cx="14.25" cy="15.75" r="0.75" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <strong data-text="appTitle">PT IMI Calc</strong>
+        <span class="region-pill" dir="ltr">PT</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawAlertBanner" class="law-banner" role="status" hidden>
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 2.5L18 16.5H2L10 2.5z"/>
+        <path d="M10 8v4"/>
+        <circle cx="10" cy="14.2" r="0.7" fill="currentColor" stroke="none"/>
+      </svg>
+      <span data-text="lawReviewBanner"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Inputs</button>
+      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">Tax &amp; Schedule</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="panel is-active left-col" aria-labelledby="tabInputs">
+        <div id="mobileSummaryStrip" class="mobile-summary-strip">
+          <div class="mobile-summary-text">
+            <span class="mobile-summary-label" data-text="mobileTotalPrefix">Est. annual total</span>
+            <strong id="mobileTotalValue" class="tabular" dir="ltr">€0.00</strong>
+          </div>
+          <button id="jumpResultsBtn" type="button" class="btn-chip-accent" data-text="mobileViewBreakdown">View breakdown →</button>
+        </div>
+
+        <div class="scenario-bar" role="group" aria-labelledby="scenariosLabel">
+          <span id="scenariosLabel" class="sr-only" data-text="scenariosLabel">Quick scenarios</span>
+          <button id="presetLisbonBtn" type="button" class="btn-chip" data-text="scenarioLisbon">Lisbon Family (€185k)</button>
+          <button id="presetExemptBtn" type="button" class="btn-chip" data-text="scenarioExempt">3-Yr Exempt (€110k)</button>
+          <button id="presetAimiBtn" type="button" class="btn-chip" data-text="scenarioAimi">AIMI Portfolio (€750k)</button>
+          <button id="clearAllBtn" type="button" class="btn-chip-ghost" data-text="clearBtn">Clear</button>
+        </div>
+
+        <div class="card form-card">
+          <h2 class="card-title" data-text="secProperty">1. Property &amp; Municipal Rate</h2>
+
+          <div class="field-grid">
+            <label class="field">
+              <span data-text="vptLabel">Taxable Patrimonial Value (VPT, €)</span>
+              <input id="vptInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="185000" dir="ltr">
+              <small class="field-hint" data-text="vptHint">Found on your Caderneta Predial in Portal das Finanças.</small>
+            </label>
+
+            <div class="field">
+              <span id="useTypeLabel" class="field-label" data-text="useTypeLabel">Property use</span>
+              <div class="seg-group" role="group" aria-labelledby="useTypeLabel">
+                <button id="useHppBtn" type="button" class="seg-btn is-selected" data-text="usePrimary">Primary (HPP)</button>
+                <button id="useOtherBtn" type="button" class="seg-btn" data-text="useOther">Secondary / Rental</button>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <label class="field">
+                <span data-text="municipalityLabel">Municipality (reference rate)</span>
+                <select id="municipalitySelect">
+                  <option value="lisboa">Lisboa (0.30%)</option>
+                  <option value="porto">Porto (0.30%)</option>
+                  <option value="sintra">Sintra (0.30%)</option>
+                  <option value="coimbra">Coimbra (0.30%)</option>
+                  <option value="funchal">Funchal (0.30%)</option>
+                  <option value="cascais">Cascais (0.32%)</option>
+                  <option value="braga">Braga (0.34%)</option>
+                  <option value="faro">Faro (0.35%)</option>
+                  <option value="almada">Almada (0.36%)</option>
+                  <option value="gaia">Vila Nova de Gaia (0.37%)</option>
+                  <option value="custom" data-text="municipalityCustom">Custom (0.30% – 0.45%)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span data-text="rateLabel">Municipal IMI rate (%)</span>
+                <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="0.30" dir="ltr">
+              </label>
+            </div>
+            <p id="rateWarnNote" class="hint-warn" data-text="rateOutOfRange" hidden></p>
+
+            <div class="familiar-box">
+              <label class="check-row">
+                <input id="imiFamiliarEnabled" type="checkbox" checked>
+                <span data-text="familiarToggle">Apply IMI Familiar (dependent child deduction)</span>
+              </label>
+              <div id="dependentsWrap" class="dependents-wrap">
+                <span id="dependentsLabel" class="field-sub-label" data-text="dependentsLabel">Dependent children in household</span>
+                <div class="seg-group-4" role="group" aria-labelledby="dependentsLabel">
+                  <button id="dep0Btn" type="button" class="seg-btn" data-text="dep0">0 (€0)</button>
+                  <button id="dep1Btn" type="button" class="seg-btn is-selected" data-text="dep1">1 (-€30)</button>
+                  <button id="dep2Btn" type="button" class="seg-btn" data-text="dep2">2 (-€70)</button>
+                  <button id="dep3Btn" type="button" class="seg-btn" data-text="dep3">3+ (-€140)</button>
+                </div>
+              </div>
+              <p id="familiarDisabledNote" class="field-hint" data-text="familiarDisabledNote" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <details id="exemptionSection" class="card collapsible-card">
+          <summary>
+            <span data-text="secExemption">2. 3-Year Primary Home Exemption (EBF Art. 46)</span>
+            <span id="exemptionPill" class="pill-badge" data-text="exemptStatusNone">Not claimed</span>
+          </summary>
+          <div class="collapsible-body">
+            <label class="check-row">
+              <input id="exemptionClaimed" type="checkbox">
+              <span data-text="exemptionClaimToggle">Bought / built ≤ 3 years ago as primary home</span>
+            </label>
+            <label class="field">
+              <span data-text="incomeLabel">Annual gross household income (€, optional)</span>
+              <input id="householdIncomeInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="42000" dir="ltr">
+              <small class="field-hint" data-text="incomeHint">Statutory cap: VPT ≤ €125,000 and gross income ≤ €153,300.</small>
+            </label>
+          </div>
+        </details>
+
+        <details id="aimiSection" class="card collapsible-card">
+          <summary>
+            <span data-text="secAimi">3. AIMI Surcharge (&gt; €600,000 Aggregate VPT)</span>
+            <span id="aimiSummaryPill" class="pill-badge tabular" dir="ltr">€0.00</span>
+          </summary>
+          <div class="collapsible-body">
+            <label class="field">
+              <span data-text="aimiOwnershipLabel">AIMI ownership / filing status</span>
+              <select id="aimiOwnershipSelect">
+                <option value="individual" data-text="aimiIndividual">Individual (€600,000 allowance)</option>
+                <option value="joint" data-text="aimiJoint">Married / Joint filing (€1,200,000 allowance)</option>
+                <option value="company" data-text="aimiCompany">Corporate entity (0.40% flat, no allowance)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-text="otherVptLabel">Other PT residential / building-land VPT (€)</span>
+              <input id="otherVptInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="0" dir="ltr">
+              <small class="field-hint" data-text="otherVptHint">Added to this property's VPT when computing aggregate AIMI.</small>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section id="panelResults" class="panel right-col" aria-labelledby="tabResults">
+        <article id="taxSheet" class="card result-sheet" aria-label="Tax calculation summary">
+          <div class="print-header">
+            <div>
+              <h1 class="print-title" data-text="printSheetTitle">Portugal IMI &amp; AIMI Tax Summary</h1>
+              <p class="print-meta" data-text="printSheetMeta">Local estimate · Tax year 2025–2026 (CIMI &amp; EBF)</p>
+            </div>
+            <span class="region-pill" dir="ltr">PT · AT</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-primary">
+              <span class="kpi-label" data-text="kpiTotalLabel">Total Annual Tax (IMI + AIMI)</span>
+              <strong id="kpiTotalValue" class="kpi-value tabular" dir="ltr">€0.00</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" data-text="kpiImiLabel">Net Annual IMI</span>
+              <strong id="kpiImiValue" class="kpi-value-sub tabular" dir="ltr">€0.00</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label" data-text="kpiAimiLabel">Annual AIMI Surcharge</span>
+              <strong id="kpiAimiValue" class="kpi-value-sub tabular" dir="ltr">€0.00</strong>
+            </div>
+          </div>
+
+          <div class="breakdown-block">
+            <h2 class="section-heading" data-text="breakdownTitle">Calculation Breakdown</h2>
+            <dl class="breakdown-dl tabular">
+              <div><dt data-text="rowVpt">Property VPT</dt><dd id="outVpt" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowRate">Municipal rate applied</dt><dd id="outRate" dir="ltr">0.30%</dd></div>
+              <div><dt data-text="rowGrossImi">Gross IMI (VPT × rate)</dt><dd id="outGrossImi" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowExemption">3-year HPP exemption (EBF Art. 46)</dt><dd id="outExemption">—</dd></div>
+              <div><dt data-text="rowFamiliar">IMI Familiar deduction</dt><dd id="outFamiliar" dir="ltr">€0.00</dd></div>
+              <div class="dl-subtotal"><dt data-text="rowNetImi">Net annual IMI</dt><dd id="outNetImi" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowAggregateVpt">Aggregate AIMI VPT</dt><dd id="outAggregateVpt" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowAimiAllowance">AIMI tax-free allowance</dt><dd id="outAimiAllowance" dir="ltr">€600,000.00</dd></div>
+              <div><dt data-text="rowAimiTaxable">AIMI taxable excess</dt><dd id="outAimiTaxable" dir="ltr">€0.00</dd></div>
+              <div><dt data-text="rowAimiTax">AIMI surcharge</dt><dd id="outAimiTax" dir="ltr">€0.00</dd></div>
+              <div class="dl-grand"><dt data-text="rowTotalTax">Total annual property tax</dt><dd id="outTotalTax" dir="ltr">€0.00</dd></div>
+            </dl>
+          </div>
+
+          <div class="schedule-block">
+            <div class="schedule-head">
+              <h2 class="section-heading" data-text="scheduleTitle">Payment Schedule (CIMI Art. 120 &amp; 135-H)</h2>
+              <span id="scheduleRuleHint" class="schedule-rule-hint"></span>
+            </div>
+            <p id="scheduleEmpty" class="muted" data-text="scheduleNone" hidden>No property tax due for the current inputs.</p>
+            <ul id="scheduleList" class="schedule-list tabular"></ul>
+          </div>
+
+          <p class="print-disclaimer" data-text="disclaimer"></p>
+        </article>
+
+        <div class="action-bar">
+          <button id="printBtn" type="button" class="btn-primary" data-text="printBtn">Print / A4 PDF</button>
+          <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copyBtn">Copy summary</button>
+          <button id="exportCsvBtn" type="button" class="btn-secondary" data-text="csvBtn">Export CSV</button>
+        </div>
+
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+
+    <div class="dialog-controls">
+      <label class="lang-wrap">
+        <span class="sr-only" data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="share" type="button" class="btn-secondary" data-text="share">Share calculator</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="guide-body">
+      <h3 data-text="guideTitle">Quick Guide (Portugal · IMI &amp; AIMI)</h3>
+      <p data-text-html="guideSection1"></p>
+      <p data-text-html="guideSection2"></p>
+      <p data-text-html="guideSection3"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+      <div class="danger-zone">
+        <button id="resetDefaultsBtn" type="button" class="btn-ghost-danger" data-text="resetDefaults">Reset to default sample</button>
+      </div>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +295,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +305,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

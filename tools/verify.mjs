@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,20 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) PT region-locked UI supports pt and en with safe fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'pt']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text(?:-[a-z]+)?="([^"]+)"/g)) {
+      assert.ok(t[field], lang + ' missing ' + field);
+    }
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['pt-PT']), 'pt');
+  assert.equal(detectLanguage(['pt-BR']), 'pt');
+  assert.equal(detectLanguage(['pl-PL', 'pt-PT']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'en-GB'), 'en');
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +111,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.equal(messages.pt.checkUpdate,'Procurar atualizações e instalar');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.pt.fixedVersion, /nunca se atualiza sozinho/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,13 +204,96 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.equal(Object.keys(names).length, 18);
+  validateDirectoryNames(names, 'pt-imi-calc');
+});
+
+test('LAW_META, data-region="PT", reviewDue warning logic, and disclaimer anchors', () => {
+  const html = read('index.html');
+  assert.match(html, /<html\b[^>]*\bdata-region="PT"/);
+  assert.equal(calc.LAW_META.region, 'PT');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.match(calc.LAW_META.authority, /Autoridade Tributária/);
+  assert.match(calc.LAW_META.officialUrl, /^https:\/\//);
+  assert.equal(calc.isLawReviewDue(calc.LAW_META, Date.UTC(2026, 11, 28)), false);
+  assert.equal(calc.isLawReviewDue(calc.LAW_META, Date.UTC(2027, 0, 1)), false);
+  assert.equal(calc.isLawReviewDue(calc.LAW_META, Date.UTC(2027, 0, 2)), true);
+  assert.match(html, /id="lawAlertBanner"/);
+  assert.match(html, /id="moreApps"/);
+});
+
+test('IMI, IMI Familiar, 3-year HPP exemption, AIMI brackets, and exact-cent installments', () => {
+  // 1. Standard Lisbon HPP €185,000 at 0.30% with 1 child -> €555 - €30 = €525 in 3 installments
+  const lisbon = calc.computeImiAndAimi(calc.SCENARIOS.lisbonFamily, 2026);
+  assert.equal(lisbon.grossImiCents, 55500);
+  assert.equal(lisbon.imiFamiliar.deductionCents, 3000);
+  assert.equal(lisbon.netImiCents, 52500);
+  assert.equal(lisbon.imiInstallments.length, 3);
+  assert.equal(lisbon.imiInstallments.reduce((s, x) => s + x.cents, 0), 52500);
+  assert.equal(lisbon.aimi.aimiCents, 0);
+
+  // 2. Remainder cent conservation across 3 installments (e.g. €185,003 at 0.33% = €610.51 = 61051 cents)
+  const odd = calc.computeImiAndAimi({
+    vptEuros: '185003', isPrimaryHome: false, ratePct: '0.33',
+    imiFamiliarEnabled: false, dependents: 0, exemptionClaimed: false,
+    householdIncomeEuros: '', aimiOwnership: 'individual', otherVptEuros: ''
+  }, 2026);
+  assert.equal(odd.netImiCents, 61051);
+  assert.equal(odd.imiInstallments.length, 3);
+  assert.equal(odd.imiInstallments.reduce((s, x) => s + x.cents, 0), 61051);
+
+  // 3. Installment boundaries: <= €100 (1), €100.01-€500 (2), > €500 (3)
+  assert.equal(calc.computeImiAndAimi({ vptEuros: '33333.33', ratePct: '0.30', isPrimaryHome: false }, 2026).imiInstallments.length, 1);
+  assert.equal(calc.computeImiAndAimi({ vptEuros: '33336.67', ratePct: '0.30', isPrimaryHome: false }, 2026).imiInstallments.length, 2);
+  assert.equal(calc.computeImiAndAimi({ vptEuros: '166666.67', ratePct: '0.30', isPrimaryHome: false }, 2026).imiInstallments.length, 2);
+  assert.equal(calc.computeImiAndAimi({ vptEuros: '166670.00', ratePct: '0.30', isPrimaryHome: false }, 2026).imiInstallments.length, 3);
+
+  // 4. IMI Familiar floor at €0 (gross €90 with €140 deduction -> €0)
+  const floorCase = calc.computeImiAndAimi({
+    vptEuros: '30000', isPrimaryHome: true, ratePct: '0.30',
+    imiFamiliarEnabled: true, dependents: 3, exemptionClaimed: false
+  }, 2026);
+  assert.equal(floorCase.grossImiCents, 9000);
+  assert.equal(floorCase.imiFamiliar.deductionCents, 9000);
+  assert.equal(floorCase.netImiCents, 0);
+
+  // 5. 3-year HPP exemption boundaries (VPT <= €125,000 and income <= €153,300)
+  const exOk = calc.computeImiAndAimi({
+    vptEuros: '125000', isPrimaryHome: true, ratePct: '0.30',
+    exemptionClaimed: true, householdIncomeEuros: '153300'
+  }, 2026);
+  assert.equal(exOk.exemption.eligible, true);
+  assert.equal(exOk.netImiCents, 0);
+
+  const exOverVpt = calc.computeImiAndAimi({
+    vptEuros: '125001', isPrimaryHome: true, ratePct: '0.30',
+    exemptionClaimed: true, householdIncomeEuros: '40000'
+  }, 2026);
+  assert.equal(exOverVpt.exemption.eligible, false);
+  assert.equal(exOverVpt.exemption.reason, 'vpt_over_125k');
+
+  const exOverInc = calc.computeImiAndAimi({
+    vptEuros: '120000', isPrimaryHome: true, ratePct: '0.30',
+    exemptionClaimed: true, householdIncomeEuros: '153301'
+  }, 2026);
+  assert.equal(exOverInc.exemption.eligible, false);
+  assert.equal(exOverInc.exemption.reason, 'income_over_153k');
+
+  // 6. AIMI progressive brackets (Individual / Joint / Company)
+  assert.equal(calc.computeAimi(60_000_000, 'individual').aimiCents, 0);
+  assert.equal(calc.computeAimi(75_000_000, 'individual').aimiCents, 105_000); // €1,050.00
+  assert.equal(calc.computeAimi(150_000_000, 'individual').aimiCents, 780_000); // €7,800.00
+  assert.equal(calc.computeAimi(250_000_000, 'individual').aimiCents, 2_030_000); // €20,300.00
+  assert.equal(calc.computeAimi(120_000_000, 'joint').aimiCents, 0);
+  assert.equal(calc.computeAimi(150_000_000, 'joint').aimiCents, 210_000); // €2,100.00
+  assert.equal(calc.computeAimi(50_000_000, 'company').aimiCents, 200_000); // €2,000.00
+
+  // 7. CSV BOM and formula injection guard
+  const csv = calc.buildCsvReport([['Field', 'Value'], ['=HYPERLINK("x")', '€100.00']]);
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.ok(csv.includes("'=HYPERLINK"));
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
