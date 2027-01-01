@@ -1,0 +1,251 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "150,000.00",
+      null
+    ],
+    "min": "1",
+    "max": "5000000000",
+    "extra": [
+      [
+        "150000",
+        15000000
+      ],
+      [
+        "150000.00",
+        15000000
+      ],
+      [
+        "50000.00",
+        5000000
+      ],
+      [
+        "123456.78",
+        12345678
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "150000.123",
+        null
+      ]
+    ],
+    "basis": "PT-IMI-VPT: Strict positive EUR VPT parser (0.01..50000000.00, 2dp euro cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "vptField": {
+      "field": "vptEur",
+      "outputId": "annualImiCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "150000.00",
+        45000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "50000000.01",
+          null
+        ],
+        [
+          "150,000.00",
+          null
+        ],
+        [
+          "150000.123",
+          null
+        ]
+      ],
+      "basis": "VPT in EUR (0.01..50000000.00, ungrouped, <=2dp)"
+    },
+    "propertyTypeField": {
+      "field": "propertyType",
+      "outputId": "effectiveRateBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "rural",
+        80
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "mixed",
+          null
+        ],
+        [
+          "commercial",
+          null
+        ]
+      ],
+      "basis": "Property type enum (urban / rural)"
+    },
+    "municipalRateField": {
+      "field": "municipalRatePct",
+      "outputId": "effectiveRateBps",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "0.45",
+        45
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.29",
+          null
+        ],
+        [
+          "0.46",
+          null
+        ],
+        [
+          "0.80",
+          null
+        ],
+        [
+          "-0.30",
+          null
+        ],
+        [
+          "0.305",
+          null
+        ]
+      ],
+      "basis": "Municipal urban IMI rate in % (0.30..0.45, 2dp, CIMI Art. 112)"
+    },
+    "propertyUseField": {
+      "field": "propertyUse",
+      "outputId": "imiFamiliarAppliedCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "secondary",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "commercial",
+          null
+        ],
+        [
+          "vacant",
+          null
+        ]
+      ],
+      "basis": "Property use enum (hpp / secondary)"
+    },
+    "dependentsField": {
+      "field": "dependents",
+      "outputId": "imiFamiliarAppliedCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        7000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "Dependent children integer count (0..10, CIMI Art. 112-A)"
+    }
+  },
+  "boundaries": {
+    "installment100Cliff": {
+      "field": "vptEur",
+      "outputId": "installmentCount",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "33330.00",
+        1
+      ],
+      "at": [
+        "33334.00",
+        1
+      ],
+      "after": [
+        "33335.00",
+        2
+      ],
+      "basis": "CIMI Art. 120 1-to-2 installment cliff at €100.00 (at 0.30%: €33,334.00 -> €100.00 = 1 inst; €33,335.00 -> €100.01 = 2 inst)"
+    },
+    "installment500Cliff": {
+      "field": "vptEur",
+      "outputId": "installmentCount",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "166660.00",
+        2
+      ],
+      "at": [
+        "166666.67",
+        2
+      ],
+      "after": [
+        "166668.34",
+        3
+      ],
+      "basis": "CIMI Art. 120 2-to-3 installment cliff at €500.00 (at 0.30%: €166,666.67 -> €500.00 = 2 inst; €166,668.34 -> €500.01 = 3 inst)"
+    },
+    "imiFamiliar3DepCap": {
+      "field": "dependents",
+      "outputId": "imiFamiliarAppliedCents",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2",
+        7000
+      ],
+      "at": [
+        "3",
+        14000
+      ],
+      "after": [
+        "4",
+        14000
+      ],
+      "basis": "CIMI Art. 112-A IMI Familiar tiers: 2 dependents -> €70, 3+ dependents capped at €140"
+    }
+  }
+}

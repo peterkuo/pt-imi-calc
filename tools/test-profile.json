@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v002",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "葡萄牙 2026 年度市政不動產稅 IMI（CIMI 第 112、112-A、120 條：都市不動產 0.30%–0.45%、農村土地 0.80% 單一稅率、IMI Familiar 子女定額減免 €30/€70/€140、€100/€500 分 1/2/3 期繳納）之桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵盤、手機觸控、pt／en／zh-TW 切換與離線保存",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "pt-imi-calc-2026",
+      "name": "葡萄牙 2026 房產稅 IMI（都市 0.30%–0.45%、農村 0.80%、IMI Familiar 減免與 1/2/3 期分期）即時試算、情境預設、CSV 匯出與 A4 列印",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              360,
+              740
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年度 IMI 應繳稅額、適用稅率、分期期數）與完整明細",
+          "fallback": "保留完整欄位輸入、四組情境預設與純文字複製區",
+          "reason": "行動裝置快速查詢葡萄牙 2026 IMI 都市與農村稅率、家庭子女減免與 5/8/11 月分期金額"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              740,
+              360
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "橫向檢視後無水平捲軸或遮擋，所有互動熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1
+          ],
+          "minimum": "1280×800 左欄輸入右欄結果一屏收斂，支援鍵盤輸入、CSV 匯出與乾淨 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對 2026 CIMI 官方稅率、IMI Familiar 減免、分期明細與 A4 列印存檔"
+        }
+      ]
+    }
+  ]
+}

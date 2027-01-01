@@ -1,0 +1,145 @@
+{
+  "appId": "pt-imi-calc",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "vptEur": "150000.00",
+    "propertyType": "urban",
+    "municipalRatePct": "0.30",
+    "propertyUse": "hpp",
+    "dependents": "0"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "150,000.00",
+        null
+      ],
+      "min": "1",
+      "max": "5000000000",
+      "extra": [
+        ["150000", 15000000],
+        ["150000.00", 15000000],
+        ["50000.00", 5000000],
+        ["123456.78", 12345678],
+        ["-1.00", null],
+        ["150000.123", null]
+      ],
+      "basis": "PT-IMI-VPT: Strict positive EUR VPT parser (0.01..50000000.00, 2dp euro cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "vptField": {
+        "field": "vptEur",
+        "outputId": "annualImiCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["150000.00", 45000],
+        "cases": [["", null], ["0.00", null], ["-100.00", null], ["50000000.01", null], ["150,000.00", null], ["150000.123", null]],
+        "basis": "VPT in EUR (0.01..50000000.00, ungrouped, <=2dp)"
+      },
+      "propertyTypeField": {
+        "field": "propertyType",
+        "outputId": "effectiveRateBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["rural", 80],
+        "cases": [["", null], ["mixed", null], ["commercial", null]],
+        "basis": "Property type enum (urban / rural)"
+      },
+      "municipalRateField": {
+        "field": "municipalRatePct",
+        "outputId": "effectiveRateBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["0.45", 45],
+        "cases": [["", null], ["0.29", null], ["0.46", null], ["0.80", null], ["-0.30", null], ["0.305", null]],
+        "basis": "Municipal urban IMI rate in % (0.30..0.45, 2dp, CIMI Art. 112)"
+      },
+      "propertyUseField": {
+        "field": "propertyUse",
+        "outputId": "imiFamiliarAppliedCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["secondary", 0],
+        "cases": [["", null], ["commercial", null], ["vacant", null]],
+        "basis": "Property use enum (hpp / secondary)"
+      },
+      "dependentsField": {
+        "field": "dependents",
+        "outputId": "imiFamiliarAppliedCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2", 7000],
+        "cases": [["", null], ["-1", null], ["11", null], ["1.5", null]],
+        "basis": "Dependent children integer count (0..10, CIMI Art. 112-A)"
+      }
+    },
+    "boundaries": {
+      "installment100Cliff": {
+        "field": "vptEur",
+        "outputId": "installmentCount",
+        "evaluationDate": "2026-06-01",
+        "before": ["33330.00", 1],
+        "at": ["33334.00", 1],
+        "after": ["33335.00", 2],
+        "basis": "CIMI Art. 120 1-to-2 installment cliff at €100.00 (at 0.30%: €33,334.00 -> €100.00 = 1 inst; €33,335.00 -> €100.01 = 2 inst)"
+      },
+      "installment500Cliff": {
+        "field": "vptEur",
+        "outputId": "installmentCount",
+        "evaluationDate": "2026-06-01",
+        "before": ["166660.00", 2],
+        "at": ["166666.67", 2],
+        "after": ["166668.34", 3],
+        "basis": "CIMI Art. 120 2-to-3 installment cliff at €500.00 (at 0.30%: €166,666.67 -> €500.00 = 2 inst; €166,668.34 -> €500.01 = 3 inst)"
+      },
+      "imiFamiliar3DepCap": {
+        "field": "dependents",
+        "outputId": "imiFamiliarAppliedCents",
+        "evaluationDate": "2026-06-01",
+        "before": ["2", 7000],
+        "at": ["3", 14000],
+        "after": ["4", 14000],
+        "basis": "CIMI Art. 112-A IMI Familiar tiers: 2 dependents -> €70, 3+ dependents capped at €140"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Urban VPT €150k at 0.30%, 0 deps -> €450, 2 inst", {}, {"effectiveRateBps": 30, "grossImiCents": 45000, "imiFamiliarAppliedCents": 0, "annualImiCents": 45000, "effectiveTaxRateBps": 30, "installmentCount": 2, "mayInstallmentCents": 22500, "augInstallmentCents": 0, "novInstallmentCents": 22500, "isRural": false, "imiFamiliarEligible": false}, "150000*0.30%=450.00; 2 inst May 225 + Nov 225"],
+    ["O02", "LAW-SPEC Case 2: Urban VPT €200k at 0.45%, 0 deps -> €900, 3 inst", {"vptEur": "200000.00", "municipalRatePct": "0.45"}, {"effectiveRateBps": 45, "grossImiCents": 90000, "imiFamiliarAppliedCents": 0, "annualImiCents": 90000, "effectiveTaxRateBps": 45, "installmentCount": 3, "mayInstallmentCents": 30000, "augInstallmentCents": 30000, "novInstallmentCents": 30000, "isRural": false, "imiFamiliarEligible": false}, "200000*0.45%=900.00; 3 inst 300 each"],
+    ["O03", "LAW-SPEC Case 3: Urban VPT €150k at 0.30%, 2 deps -> €380, 2 inst", {"dependents": "2"}, {"effectiveRateBps": 30, "grossImiCents": 45000, "imiFamiliarAppliedCents": 7000, "annualImiCents": 38000, "installmentCount": 2, "mayInstallmentCents": 19000, "augInstallmentCents": 0, "novInstallmentCents": 19000, "imiFamiliarEligible": true}, "450.00 - 70.00 = 380.00; 2 inst 190 each"],
+    ["O04", "LAW-SPEC Case 4: Urban VPT €150k at 0.30%, 3 deps -> €310, 2 inst", {"dependents": "3"}, {"effectiveRateBps": 30, "grossImiCents": 45000, "imiFamiliarAppliedCents": 14000, "annualImiCents": 31000, "installmentCount": 2, "mayInstallmentCents": 15500, "augInstallmentCents": 0, "novInstallmentCents": 15500, "imiFamiliarEligible": true}, "450.00 - 140.00 = 310.00; 2 inst 155 each"],
+    ["O05", "LAW-SPEC Case 5: Rural VPT €50k at flat 0.80% -> €400, 2 inst", {"vptEur": "50000.00", "propertyType": "rural"}, {"effectiveRateBps": 80, "grossImiCents": 40000, "imiFamiliarAppliedCents": 0, "annualImiCents": 40000, "effectiveTaxRateBps": 80, "installmentCount": 2, "mayInstallmentCents": 20000, "augInstallmentCents": 0, "novInstallmentCents": 20000, "isRural": true, "imiFamiliarEligible": false}, "50000*0.80%=400.00; rural flat 0.80%, 2 inst 200 each"],
+    ["O06", "Urban VPT €150k at 0.30%, 1 dependent -> €420", {"dependents": "1"}, {"grossImiCents": 45000, "imiFamiliarAppliedCents": 3000, "annualImiCents": 42000, "installmentCount": 2, "mayInstallmentCents": 21000, "novInstallmentCents": 21000, "imiFamiliarEligible": true}, "450.00 - 30.00 = 420.00"],
+    ["O07", "Urban VPT €150k, 5 dependents capped at €140", {"dependents": "5"}, {"imiFamiliarAppliedCents": 14000, "annualImiCents": 31000, "installmentCount": 2}, "5 deps capped at 3+ tier €140"],
+    ["O08", "Urban VPT €150k, 10 dependents max capped at €140", {"dependents": "10"}, {"imiFamiliarAppliedCents": 14000, "annualImiCents": 31000, "installmentCount": 2}, "10 deps capped at €140"],
+    ["O09", "Urban secondary property with 3 deps gets €0 IMI Familiar", {"propertyUse": "secondary", "dependents": "3"}, {"grossImiCents": 45000, "imiFamiliarAppliedCents": 0, "annualImiCents": 45000, "imiFamiliarEligible": false}, "IMI Familiar requires HPP; secondary = €0 deduction"],
+    ["O10", "Rural with 3 deps and 0.45% urban input still uses flat 0.80% & €0 Familiar", {"vptEur": "50000.00", "propertyType": "rural", "municipalRatePct": "0.45", "dependents": "3"}, {"effectiveRateBps": 80, "grossImiCents": 40000, "imiFamiliarAppliedCents": 0, "annualImiCents": 40000, "isRural": true, "imiFamiliarEligible": false}, "Rural ignores municipal rate & IMI Familiar"],
+    ["O11", "Rural exact €100.00 cliff -> 1 installment", {"vptEur": "12500.00", "propertyType": "rural"}, {"annualImiCents": 10000, "installmentCount": 1, "mayInstallmentCents": 10000, "augInstallmentCents": 0, "novInstallmentCents": 0}, "12500*0.80%=100.00 -> 1 inst May"],
+    ["O12", "Rural €100.01 cliff -> 2 installments with 1c remainder in May", {"vptEur": "12501.25", "propertyType": "rural"}, {"annualImiCents": 10001, "installmentCount": 2, "mayInstallmentCents": 5001, "augInstallmentCents": 0, "novInstallmentCents": 5000}, "12501.25*0.80%=100.01 -> May 50.01 + Nov 50.00"],
+    ["O13", "Rural exact €500.00 cliff -> 2 installments", {"vptEur": "62500.00", "propertyType": "rural"}, {"annualImiCents": 50000, "installmentCount": 2, "mayInstallmentCents": 25000, "augInstallmentCents": 0, "novInstallmentCents": 25000}, "62500*0.80%=500.00 -> 2 inst"],
+    ["O14", "Rural €500.01 cliff -> 3 installments", {"vptEur": "62501.25", "propertyType": "rural"}, {"annualImiCents": 50001, "installmentCount": 3, "mayInstallmentCents": 16667, "augInstallmentCents": 16667, "novInstallmentCents": 16667}, "62501.25*0.80%=500.01 -> 3 inst 166.67 each"],
+    ["O15", "Rural €125k farm -> €1,000.00, 3 inst with 1c remainder", {"vptEur": "125000.00", "propertyType": "rural"}, {"annualImiCents": 100000, "installmentCount": 3, "mayInstallmentCents": 33334, "augInstallmentCents": 33333, "novInstallmentCents": 33333}, "125000*0.80%=1000.00 -> 333.34 / 333.33 / 333.33"],
+    ["O16", "Urban exact €100.00 at 0.40% -> 1 installment", {"vptEur": "25000.00", "municipalRatePct": "0.40"}, {"annualImiCents": 10000, "installmentCount": 1, "mayInstallmentCents": 10000, "augInstallmentCents": 0, "novInstallmentCents": 0}, "25000*0.40%=100.00 -> 1 inst"],
+    ["O17", "Urban €100.01 at 0.40% -> 2 installments", {"vptEur": "25002.50", "municipalRatePct": "0.40"}, {"annualImiCents": 10001, "installmentCount": 2, "mayInstallmentCents": 5001, "augInstallmentCents": 0, "novInstallmentCents": 5000}, "25002.50*0.40%=100.01 -> 2 inst"],
+    ["O18", "Urban exact €500.00 at 0.40% -> 2 installments", {"vptEur": "125000.00", "municipalRatePct": "0.40"}, {"annualImiCents": 50000, "installmentCount": 2, "mayInstallmentCents": 25000, "augInstallmentCents": 0, "novInstallmentCents": 25000}, "125000*0.40%=500.00 -> 2 inst"],
+    ["O19", "Urban €500.01 at 0.40% -> 3 installments", {"vptEur": "125002.50", "municipalRatePct": "0.40"}, {"annualImiCents": 50001, "installmentCount": 3, "mayInstallmentCents": 16667, "augInstallmentCents": 16667, "novInstallmentCents": 16667}, "125002.50*0.40%=500.01 -> 3 inst"],
+    ["O20", "3-installment 2c remainder allocation (May & Aug +1c)", {"vptEur": "125007.50", "municipalRatePct": "0.40"}, {"annualImiCents": 50003, "installmentCount": 3, "mayInstallmentCents": 16668, "augInstallmentCents": 16668, "novInstallmentCents": 16667}, "500.03 / 3 -> 166.68 + 166.68 + 166.67"],
+    ["O21", "IMI Familiar drops 3 installments to 2 installments", {"vptEur": "180000.00", "dependents": "2"}, {"grossImiCents": 54000, "imiFamiliarAppliedCents": 7000, "annualImiCents": 47000, "installmentCount": 2, "mayInstallmentCents": 23500, "augInstallmentCents": 0, "novInstallmentCents": 23500}, "Gross 540 - 70 = 470 <= 500 -> 2 inst"],
+    ["O22", "IMI Familiar drops 2 installments to 1 installment", {"vptEur": "40000.00", "dependents": "1"}, {"grossImiCents": 12000, "imiFamiliarAppliedCents": 3000, "annualImiCents": 9000, "installmentCount": 1, "mayInstallmentCents": 9000, "augInstallmentCents": 0, "novInstallmentCents": 0}, "Gross 120 - 30 = 90 <= 100 -> 1 inst"],
+    ["O23", "IMI Familiar exceeds gross IMI -> capped at gross, €0.00 net, 0 inst", {"vptEur": "20000.00", "dependents": "2"}, {"grossImiCents": 6000, "imiFamiliarAppliedCents": 6000, "annualImiCents": 0, "effectiveTaxRateBps": 0, "installmentCount": 0, "mayInstallmentCents": 0, "augInstallmentCents": 0, "novInstallmentCents": 0, "imiFamiliarEligible": true}, "Gross 60 < 70 -> fam capped at 60, net 0, 0 inst"],
+    ["O24", "IMI Familiar exactly equals gross IMI -> €0.00 net, 0 inst", {"vptEur": "10000.00", "dependents": "1"}, {"grossImiCents": 3000, "imiFamiliarAppliedCents": 3000, "annualImiCents": 0, "installmentCount": 0}, "Gross 30 - 30 = 0 -> 0 inst"],
+    ["O25", "Cascais urban 0.32%, VPT €185k, 1 dep -> €562, 3 inst", {"vptEur": "185000.00", "municipalRatePct": "0.32", "dependents": "1"}, {"effectiveRateBps": 32, "grossImiCents": 59200, "imiFamiliarAppliedCents": 3000, "annualImiCents": 56200, "installmentCount": 3, "mayInstallmentCents": 18734, "augInstallmentCents": 18733, "novInstallmentCents": 18733}, "185000*0.32%=592 - 30 = 562; 3 inst"],
+    ["O26", "Braga urban 0.34%, VPT €120k, 0 deps -> €408, 2 inst", {"vptEur": "120000.00", "municipalRatePct": "0.34"}, {"effectiveRateBps": 34, "grossImiCents": 40800, "annualImiCents": 40800, "installmentCount": 2, "mayInstallmentCents": 20400, "novInstallmentCents": 20400}, "120000*0.34%=408.00"],
+    ["O27", "Faro urban 0.35%, VPT €160k, 2 deps -> €490, 2 inst", {"vptEur": "160000.00", "municipalRatePct": "0.35", "dependents": "2"}, {"effectiveRateBps": 35, "grossImiCents": 56000, "imiFamiliarAppliedCents": 7000, "annualImiCents": 49000, "installmentCount": 2, "mayInstallmentCents": 24500, "novInstallmentCents": 24500}, "160000*0.35%=560 - 70 = 490.00"],
+    ["O28", "Almada urban 0.36%, secondary, 1 dep ignored -> €360", {"vptEur": "100000.00", "municipalRatePct": "0.36", "propertyUse": "secondary", "dependents": "1"}, {"effectiveRateBps": 36, "grossImiCents": 36000, "imiFamiliarAppliedCents": 0, "annualImiCents": 36000, "installmentCount": 2, "mayInstallmentCents": 18000, "novInstallmentCents": 18000}, "Secondary home ignores IMI Familiar"],
+    ["O29", "Vila Nova de Gaia 0.37%, VPT €250k, 3 deps -> €785, 3 inst", {"vptEur": "250000.00", "municipalRatePct": "0.37", "dependents": "3"}, {"effectiveRateBps": 37, "grossImiCents": 92500, "imiFamiliarAppliedCents": 14000, "annualImiCents": 78500, "installmentCount": 3, "mayInstallmentCents": 26167, "augInstallmentCents": 26167, "novInstallmentCents": 26166}, "250000*0.37%=925 - 140 = 785; 3 inst"],
+    ["O30", "HALF_UP rounding at 0.5 cent triggers 2 installments", {"vptEur": "33335.00"}, {"grossImiCents": 10001, "annualImiCents": 10001, "installmentCount": 2, "mayInstallmentCents": 5001, "novInstallmentCents": 5000}, "33335*0.30%=100.005 -> HALF_UP 100.01 -> 2 inst"],
+    ["O31", "Rounding down at 0.2 cent stays 1 installment", {"vptEur": "33334.00"}, {"grossImiCents": 10000, "annualImiCents": 10000, "installmentCount": 1, "mayInstallmentCents": 10000, "novInstallmentCents": 0}, "33334*0.30%=100.002 -> 100.00 -> 1 inst"],
+    ["O32", "Low VPT €100.00 urban 0.30% -> €0.30, 1 inst", {"vptEur": "100.00"}, {"grossImiCents": 30, "annualImiCents": 30, "installmentCount": 1, "mayInstallmentCents": 30}, "100*0.30%=0.30"],
+    ["O33", "High VPT €5M at 0.45% on 2026-01-01 start of window", {"vptEur": "5000000.00", "municipalRatePct": "0.45"}, {"grossImiCents": 2250000, "annualImiCents": 2250000, "installmentCount": 3, "mayInstallmentCents": 750000, "augInstallmentCents": 750000, "novInstallmentCents": 750000}, "5M*0.45%=22500.00 on 2026-01-01", "2026-01-01", "boundary"],
+    ["O34", "Rural VPT €75k on 2026-12-31 end of window -> €600, 3 inst", {"vptEur": "75000.00", "propertyType": "rural"}, {"effectiveRateBps": 80, "grossImiCents": 60000, "annualImiCents": 60000, "installmentCount": 3, "mayInstallmentCents": 20000, "augInstallmentCents": 20000, "novInstallmentCents": 20000, "isRural": true}, "75000*0.80%=600.00 on 2026-12-31", "2026-12-31", "boundary"]
+  ]
+}

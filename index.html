@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en" data-region="PT">
+<html lang="pt" data-region="PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Calculate Portugal annual IMI property tax (VPT × 0.30%–0.45%), IMI Familiar child deduction (€30/€70/€140), 3-year primary home exemption (VPT ≤ €125k), and AIMI surcharge (> €600k). 100% local and offline.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Simulador offline de IMI 2026 em Portugal: prédios urbanos (0.30%–0.45%), prédios rústicos (0.80% fixa), dedução IMI Familiar (€30/€70/€140) e prestações CIMI Art. 120.º (1/2/3 pagamentos).">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="PT IMI Property Tax Calc (Portugal)">
-  <meta property="og:description" content="Portugal annual IMI, IMI Familiar (€30/€70/€140), 3-year HPP exemption (VPT ≤ €125k), and AIMI surcharge (> €600k) calculator with payment schedule and A4 summary.">
-  <title>PT IMI Property Tax Calc (Portugal)</title>
+  <meta property="og:title" content="Simulador de IMI (Portugal 2026)">
+  <meta property="og:description" content="Calcule o IMI anual 2026 em Portugal (urbano 0.30%–0.45%, rústico 0.80%), IMI Familiar (€30/€70/€140) e calendário de 1, 2 ou 3 prestações.">
+  <title>Simulador de IMI (Portugal 2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,290 +29,192 @@
   <!-- /web:head -->
 </head>
 <body>
-  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
-    <p data-text="fatalMessage">An unexpected error occurred. Your data remains local.</p>
-    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Reset settings &amp; reload</button>
-  </div>
-
-  <main>
-    <header class="app-header">
+  <a class="skip-link" href="#main" data-text="skipToMain">Saltar para o simulador</a>
+  <main id="main">
+    <header class="topbar">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5L12 3l9 7.5"/>
-            <path d="M5 9.5V20h14V9.5"/>
-            <path d="M9.5 16l5-5"/>
-            <circle cx="9.75" cy="11.25" r="0.75" fill="currentColor" stroke="none"/>
-            <circle cx="14.25" cy="15.75" r="0.75" fill="currentColor" stroke="none"/>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M5.5 11.5L12 6l6.5 5.5M7.5 10.5V18h9v-7.5M10.5 18v-4h3v4" fill="none"></path>
           </svg>
-        </span>
-        <strong data-text="appTitle">PT IMI Calc</strong>
-        <span class="region-pill" dir="ltr">PT</span>
-        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+          <strong data-text="appName">Simulador de IMI 2026</strong>
+        </div>
+        <span class="sub" data-text="appSub">Urbano 0.30%–0.45% · Rústico 0.80% · IMI Familiar €30/€70/€140 · 1/2/3 Prestações</span>
       </div>
-      <button id="help" type="button" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Idioma">
+          <option value="pt" selected>PT</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="pt-imi-calc-offline.html" data-text="offlineSave" data-title="offlineTitle">Versão offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Sobre</button>
+      </div>
     </header>
 
-    <div id="lawAlertBanner" class="law-banner" role="status" hidden>
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10 2.5L18 16.5H2L10 2.5z"/>
-        <path d="M10 8v4"/>
-        <circle cx="10" cy="14.2" r="0.7" fill="currentColor" stroke="none"/>
-      </svg>
-      <span data-text="lawReviewBanner"></span>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Portugal CIMI 2026 (Art. 112.º Urbano 0.30%–0.45% / Rústico 0.80% · Art. 112.º-A IMI Familiar €30/€70/€140 · Art. 120.º €100/€500)</span>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="Views">
-      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Inputs</button>
-      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">Tax &amp; Schedule</button>
-    </nav>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="workspace">
-      <section id="panelInputs" class="panel is-active left-col" aria-labelledby="tabInputs">
-        <div id="mobileSummaryStrip" class="mobile-summary-strip">
-          <div class="mobile-summary-text">
-            <span class="mobile-summary-label" data-text="mobileTotalPrefix">Est. annual total</span>
-            <strong id="mobileTotalValue" class="tabular" dir="ltr">€0.00</strong>
+    <section class="mobile-summary-strip" aria-label="Resumo IMI 2026">
+      <div class="ms-item"><span data-text="msAnnual">IMI Anual</span><strong id="msAnnualVal">€450.00</strong></div>
+      <div class="ms-item"><span data-text="msRate">Taxa Aplicada</span><strong id="msRateVal">0.30%</strong></div>
+      <div class="ms-item"><span data-text="msInst">Prestações</span><strong id="msInstVal">2× €225.00</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Imóvel, Taxa Municipal e Agregado (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Repor</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Cenários rápidos">
+          <button type="button" class="chip" data-preset="lisbonUrban" data-text="presetLisbon">Urbano €150k</button>
+          <button type="button" class="chip" data-preset="family3" data-text="presetFamily3">Família 3+ Filhos</button>
+          <button type="button" class="chip" data-preset="urbanMax" data-text="presetUrbanMax">Máx 0.45% (€200k)</button>
+          <button type="button" class="chip" data-preset="ruralLand" data-text="presetRural">Rústico 0.80%</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="vptEur" data-text="lblVpt">Valor Patrimonial Tributário (VPT, €)</label>
+            <input id="vptEur" name="vptEur" type="text" inputmode="decimal" autocomplete="off" value="150000.00">
+            <small class="hint" data-text="hintVpt">Consta na Caderneta Predial (Portal das Finanças). Valor em EUR sem separador de milhares (0.01–50000000.00).</small>
           </div>
-          <button id="jumpResultsBtn" type="button" class="btn-chip-accent" data-text="mobileViewBreakdown">View breakdown →</button>
-        </div>
-
-        <div class="scenario-bar" role="group" aria-labelledby="scenariosLabel">
-          <span id="scenariosLabel" class="sr-only" data-text="scenariosLabel">Quick scenarios</span>
-          <button id="presetLisbonBtn" type="button" class="btn-chip" data-text="scenarioLisbon">Lisbon Family (€185k)</button>
-          <button id="presetExemptBtn" type="button" class="btn-chip" data-text="scenarioExempt">3-Yr Exempt (€110k)</button>
-          <button id="presetAimiBtn" type="button" class="btn-chip" data-text="scenarioAimi">AIMI Portfolio (€750k)</button>
-          <button id="clearAllBtn" type="button" class="btn-chip-ghost" data-text="clearBtn">Clear</button>
-        </div>
-
-        <div class="card form-card">
-          <h2 class="card-title" data-text="secProperty">1. Property &amp; Municipal Rate</h2>
-
-          <div class="field-grid">
-            <label class="field">
-              <span data-text="vptLabel">Taxable Patrimonial Value (VPT, €)</span>
-              <input id="vptInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="185000" dir="ltr">
-              <small class="field-hint" data-text="vptHint">Found on your Caderneta Predial in Portal das Finanças.</small>
-            </label>
-
-            <div class="field">
-              <span id="useTypeLabel" class="field-label" data-text="useTypeLabel">Property use</span>
-              <div class="seg-group" role="group" aria-labelledby="useTypeLabel">
-                <button id="useHppBtn" type="button" class="seg-btn is-selected" data-text="usePrimary">Primary (HPP)</button>
-                <button id="useOtherBtn" type="button" class="seg-btn" data-text="useOther">Secondary / Rental</button>
-              </div>
-            </div>
-
-            <div class="field-row-2">
-              <label class="field">
-                <span data-text="municipalityLabel">Municipality (reference rate)</span>
-                <select id="municipalitySelect">
-                  <option value="lisboa">Lisboa (0.30%)</option>
-                  <option value="porto">Porto (0.30%)</option>
-                  <option value="sintra">Sintra (0.30%)</option>
-                  <option value="coimbra">Coimbra (0.30%)</option>
-                  <option value="funchal">Funchal (0.30%)</option>
-                  <option value="cascais">Cascais (0.32%)</option>
-                  <option value="braga">Braga (0.34%)</option>
-                  <option value="faro">Faro (0.35%)</option>
-                  <option value="almada">Almada (0.36%)</option>
-                  <option value="gaia">Vila Nova de Gaia (0.37%)</option>
-                  <option value="custom" data-text="municipalityCustom">Custom (0.30% – 0.45%)</option>
-                </select>
-              </label>
-
-              <label class="field">
-                <span data-text="rateLabel">Municipal IMI rate (%)</span>
-                <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="0.30" dir="ltr">
-              </label>
-            </div>
-            <p id="rateWarnNote" class="hint-warn" data-text="rateOutOfRange" hidden></p>
-
-            <div class="familiar-box">
-              <label class="check-row">
-                <input id="imiFamiliarEnabled" type="checkbox" checked>
-                <span data-text="familiarToggle">Apply IMI Familiar (dependent child deduction)</span>
-              </label>
-              <div id="dependentsWrap" class="dependents-wrap">
-                <span id="dependentsLabel" class="field-sub-label" data-text="dependentsLabel">Dependent children in household</span>
-                <div class="seg-group-4" role="group" aria-labelledby="dependentsLabel">
-                  <button id="dep0Btn" type="button" class="seg-btn" data-text="dep0">0 (€0)</button>
-                  <button id="dep1Btn" type="button" class="seg-btn is-selected" data-text="dep1">1 (-€30)</button>
-                  <button id="dep2Btn" type="button" class="seg-btn" data-text="dep2">2 (-€70)</button>
-                  <button id="dep3Btn" type="button" class="seg-btn" data-text="dep3">3+ (-€140)</button>
-                </div>
-              </div>
-              <p id="familiarDisabledNote" class="field-hint" data-text="familiarDisabledNote" hidden></p>
-            </div>
+          <div class="field">
+            <label for="municipalRatePct" data-text="lblRate">Taxa Municipal Urbana (%)</label>
+            <input id="municipalRatePct" name="municipalRatePct" type="text" inputmode="decimal" autocomplete="off" value="0.30">
+            <small class="hint" data-text="hintRate">Intervalo legal CIMI Art. 112.º: 0.30% a 0.45% (ex.: Lisboa/Porto 0.30%, Cascais 0.32%, Faro 0.35%). Ignorada em prédios rústicos (0.80% fixa).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="propertyType" data-text="lblPropertyType">Tipo de Prédio (CIMI Art. 112.º)</label>
+            <select id="propertyType" name="propertyType">
+              <option value="urban" data-text="typeUrban" selected>Urbano (0.30%–0.45%)</option>
+              <option value="rural" data-text="typeRural">Rústico (0.80% fixa)</option>
+            </select>
+            <small class="hint" data-text="hintPropertyType">Prédios urbanos pagam a taxa municipal (0.30%–0.45%); prédios rústicos têm taxa nacional fixa de 0.80% sem IMI Familiar.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="propertyUse" data-text="lblPropertyUse">Afetação do Imóvel (Art. 112.º-A)</label>
+            <select id="propertyUse" name="propertyUse">
+              <option value="hpp" data-text="useHpp" selected>Habitação Própria (HPP)</option>
+              <option value="secondary" data-text="useSecondary">Secundária / Arrend.</option>
+            </select>
+            <small class="hint" data-text="hintPropertyUse">O IMI Familiar (€30/€70/€140) aplica-se apenas a habitação própria e permanente (HPP) urbana em municípios aderentes.</small>
+          </div>
+          <div class="field">
+            <label for="dependents" data-text="lblDependents">Dependentes no Agregado (0–10)</label>
+            <input id="dependents" name="dependents" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintDependents">Dedução fixa IMI Familiar: 1 dep. = €30; 2 dep. = €70; 3 ou mais = €140 (limitada ao IMI bruto).</small>
           </div>
         </div>
 
-        <details id="exemptionSection" class="card collapsible-card">
-          <summary>
-            <span data-text="secExemption">2. 3-Year Primary Home Exemption (EBF Art. 46)</span>
-            <span id="exemptionPill" class="pill-badge" data-text="exemptStatusNone">Not claimed</span>
-          </summary>
-          <div class="collapsible-body">
-            <label class="check-row">
-              <input id="exemptionClaimed" type="checkbox">
-              <span data-text="exemptionClaimToggle">Bought / built ≤ 3 years ago as primary home</span>
-            </label>
-            <label class="field">
-              <span data-text="incomeLabel">Annual gross household income (€, optional)</span>
-              <input id="householdIncomeInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="42000" dir="ltr">
-              <small class="field-hint" data-text="incomeHint">Statutory cap: VPT ≤ €125,000 and gross income ≤ €153,300.</small>
-            </label>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Guardar neste navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Limpar dados guardados</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirmar limpeza?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
           </div>
-        </details>
-
-        <details id="aimiSection" class="card collapsible-card">
-          <summary>
-            <span data-text="secAimi">3. AIMI Surcharge (&gt; €600,000 Aggregate VPT)</span>
-            <span id="aimiSummaryPill" class="pill-badge tabular" dir="ltr">€0.00</span>
-          </summary>
-          <div class="collapsible-body">
-            <label class="field">
-              <span data-text="aimiOwnershipLabel">AIMI ownership / filing status</span>
-              <select id="aimiOwnershipSelect">
-                <option value="individual" data-text="aimiIndividual">Individual (€600,000 allowance)</option>
-                <option value="joint" data-text="aimiJoint">Married / Joint filing (€1,200,000 allowance)</option>
-                <option value="company" data-text="aimiCompany">Corporate entity (0.40% flat, no allowance)</option>
-              </select>
-            </label>
-            <label class="field">
-              <span data-text="otherVptLabel">Other PT residential / building-land VPT (€)</span>
-              <input id="otherVptInput" type="text" inputmode="decimal" autocomplete="off" size="1" placeholder="0" dir="ltr">
-              <small class="field-hint" data-text="otherVptHint">Added to this property's VPT when computing aggregate AIMI.</small>
-            </label>
-          </div>
-        </details>
+        </div>
       </section>
 
-      <section id="panelResults" class="panel right-col" aria-labelledby="tabResults">
-        <article id="taxSheet" class="card result-sheet" aria-label="Tax calculation summary">
-          <div class="print-header">
-            <div>
-              <h1 class="print-title" data-text="printSheetTitle">Portugal IMI &amp; AIMI Tax Summary</h1>
-              <p class="print-meta" data-text="printSheetMeta">Local estimate · Tax year 2025–2026 (CIMI &amp; EBF)</p>
-            </div>
-            <span class="region-pill" dir="ltr">PT · AT</span>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Estimativa de IMI 2026 e Prestações</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Partilhar</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
           </div>
-
-          <div class="kpi-grid">
-            <div class="kpi-card kpi-primary">
-              <span class="kpi-label" data-text="kpiTotalLabel">Total Annual Tax (IMI + AIMI)</span>
-              <strong id="kpiTotalValue" class="kpi-value tabular" dir="ltr">€0.00</strong>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label" data-text="kpiImiLabel">Net Annual IMI</span>
-              <strong id="kpiImiValue" class="kpi-value-sub tabular" dir="ltr">€0.00</strong>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label" data-text="kpiAimiLabel">Annual AIMI Surcharge</span>
-              <strong id="kpiAimiValue" class="kpi-value-sub tabular" dir="ltr">€0.00</strong>
-            </div>
-          </div>
-
-          <div class="breakdown-block">
-            <h2 class="section-heading" data-text="breakdownTitle">Calculation Breakdown</h2>
-            <dl class="breakdown-dl tabular">
-              <div><dt data-text="rowVpt">Property VPT</dt><dd id="outVpt" dir="ltr">€0.00</dd></div>
-              <div><dt data-text="rowRate">Municipal rate applied</dt><dd id="outRate" dir="ltr">0.30%</dd></div>
-              <div><dt data-text="rowGrossImi">Gross IMI (VPT × rate)</dt><dd id="outGrossImi" dir="ltr">€0.00</dd></div>
-              <div><dt data-text="rowExemption">3-year HPP exemption (EBF Art. 46)</dt><dd id="outExemption">—</dd></div>
-              <div><dt data-text="rowFamiliar">IMI Familiar deduction</dt><dd id="outFamiliar" dir="ltr">€0.00</dd></div>
-              <div class="dl-subtotal"><dt data-text="rowNetImi">Net annual IMI</dt><dd id="outNetImi" dir="ltr">€0.00</dd></div>
-              <div><dt data-text="rowAggregateVpt">Aggregate AIMI VPT</dt><dd id="outAggregateVpt" dir="ltr">€0.00</dd></div>
-              <div><dt data-text="rowAimiAllowance">AIMI tax-free allowance</dt><dd id="outAimiAllowance" dir="ltr">€600,000.00</dd></div>
-              <div><dt data-text="rowAimiTaxable">AIMI taxable excess</dt><dd id="outAimiTaxable" dir="ltr">€0.00</dd></div>
-              <div><dt data-text="rowAimiTax">AIMI surcharge</dt><dd id="outAimiTax" dir="ltr">€0.00</dd></div>
-              <div class="dl-grand"><dt data-text="rowTotalTax">Total annual property tax</dt><dd id="outTotalTax" dir="ltr">€0.00</dd></div>
-            </dl>
-          </div>
-
-          <div class="schedule-block">
-            <div class="schedule-head">
-              <h2 class="section-heading" data-text="scheduleTitle">Payment Schedule (CIMI Art. 120 &amp; 135-H)</h2>
-              <span id="scheduleRuleHint" class="schedule-rule-hint"></span>
-            </div>
-            <p id="scheduleEmpty" class="muted" data-text="scheduleNone" hidden>No property tax due for the current inputs.</p>
-            <ul id="scheduleList" class="schedule-list tabular"></ul>
-          </div>
-
-          <p class="print-disclaimer" data-text="disclaimer"></p>
-        </article>
-
-        <div class="action-bar">
-          <button id="printBtn" type="button" class="btn-primary" data-text="printBtn">Print / A4 PDF</button>
-          <button id="copySummaryBtn" type="button" class="btn-secondary" data-text="copyBtn">Copy summary</button>
-          <button id="exportCsvBtn" type="button" class="btn-secondary" data-text="csvBtn">Export CSV</button>
         </div>
 
-        <p class="disclaimer" data-text="disclaimer"></p>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiAnnual">IMI Anual Líquido</span>
+            <strong id="kpiAnnualVal" class="kpi-value">€450.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiRate">Taxa Aplicada</span>
+            <strong id="kpiRateVal" class="kpi-value">0.30%</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiFamiliar">Dedução IMI Familiar</span>
+            <strong id="kpiFamiliarVal" class="kpi-value">€0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiInstallments">Plano de Pagamento</span>
+            <strong id="kpiInstallmentsVal" class="kpi-value">2 prestações</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Detalhe do Cálculo CIMI 2026</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowVpt">Valor Patrimonial Tributário (VPT)</dt><dd id="rowVptVal">—</dd></div>
+            <div><dt data-text="rowPropType">Regime &amp; Taxa Legal (Art. 112.º)</dt><dd id="rowPropTypeVal">—</dd></div>
+            <div><dt data-text="rowGrossImi">IMI Bruto (VPT × Taxa)</dt><dd id="rowGrossImiVal">—</dd></div>
+            <div><dt data-text="rowFamiliar">Dedução IMI Familiar (Art. 112.º-A)</dt><dd id="rowFamiliarVal">—</dd></div>
+            <div><dt data-text="rowNetImi">IMI Anual Líquido a Pagar</dt><dd id="rowNetImiVal">—</dd></div>
+            <div><dt data-text="rowEffRate">Taxa Efetiva após Dedução</dt><dd id="rowEffRateVal">—</dd></div>
+            <div><dt data-text="rowInstRule">Regra de Prestações (Art. 120.º)</dt><dd id="rowInstRuleVal">—</dd></div>
+            <div><dt data-text="rowMay">1.ª Prestação — Maio (até 31 maio)</dt><dd id="rowMayVal">—</dd></div>
+            <div><dt data-text="rowAug">2.ª Prestação — Agosto (até 31 ago)</dt><dd id="rowAugVal">—</dd></div>
+            <div><dt data-text="rowNov">Última Prestação — Novembro (até 30 nov)</dt><dd id="rowNovVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Área de transferência bloqueada — copie manualmente abaixo:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Legal (2026) e Limites de Âmbito</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimi/Pages/codigo-do-imi-indice.aspx" target="_blank" rel="noopener noreferrer">Autoridade Tributária (AT) — Código do IMI (Art. 112.º Taxas Urbano/Rústico, Art. 112.º-A IMI Familiar, Art. 120.º Prestações)</a></li>
+        <li><a href="https://www.portaldasfinancas.gov.pt/pt/main.jsp?body=/imi/consultarTaxasIMI.jsp" target="_blank" rel="noopener noreferrer">Portal das Finanças — Consulta Oficial de Taxas de IMI por Município (2026)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <div class="dialog-controls">
-      <label class="lang-wrap">
-        <span class="sr-only" data-text="language">Language</span>
-        <select id="language" aria-label="Language"></select>
-      </label>
-      <button id="share" type="button" class="btn-secondary" data-text="share">Share calculator</button>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Sobre</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
     </div>
-
-    <div class="guide-body">
-      <h3 data-text="guideTitle">Quick Guide (Portugal · IMI &amp; AIMI)</h3>
-      <p data-text-html="guideSection1"></p>
-      <p data-text-html="guideSection2"></p>
-      <p data-text-html="guideSection3"></p>
-      <p class="disclaimer" data-text="disclaimer"></p>
-      <div class="danger-zone">
-        <button id="resetDefaultsBtn" type="button" class="btn-ghost-danger" data-text="resetDefaults">Reset to default sample</button>
-      </div>
-    </div>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>pt-imi-calc-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="pt-imi-calc.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Atualizações automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Verificar atualizações</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pt-imi-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

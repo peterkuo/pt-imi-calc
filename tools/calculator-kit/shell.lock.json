@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "pt-imi-calc",
+  "defaultLang": "pt",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "bbbc4fc502bc9a2f073aec60539c889f25507c81c1dfbe2f6be5a8f1d94019f0",
+    "site.js": "56951f6f15eb5f4ec301172b1564d65ed828d08c53df842bf3ba4cc1a52962f0",
+    "download.js": "0b0558fdb9a419d321e217ca1993e27435fc1770946cd54b49a379f9a8385bc5",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

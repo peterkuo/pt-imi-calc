@@ -1,0 +1,68 @@
+{
+  "slug": "pt-imi-calc",
+  "region": "PT",
+  "modelFamily": "M11",
+  "defaultLang": "pt",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "PT IMI Property Tax Calc (Portugal)",
+  "displayNameZh": "葡萄牙房產稅 IMI 試算",
+  "shortName": "Simulador IMI PT",
+  "descriptionEn": "Calculate 2026 Portugal annual IMI property tax offline: urban municipal rates (0.30%–0.45%), rural flat rate (0.80%), IMI Familiar dependent deduction (€30/€70/€140 on urban HPP), and CIMI Art. 120 1/2/3 installment schedule (€100/€500).",
+  "langs": ["pt", "en", "zh-TW"],
+  "presets": {
+    "lisbonUrban": {
+      "vptEur": "150000.00",
+      "propertyType": "urban",
+      "municipalRatePct": "0.30",
+      "propertyUse": "hpp",
+      "dependents": "0"
+    },
+    "family3": {
+      "vptEur": "150000.00",
+      "propertyType": "urban",
+      "municipalRatePct": "0.30",
+      "propertyUse": "hpp",
+      "dependents": "3"
+    },
+    "urbanMax": {
+      "vptEur": "200000.00",
+      "propertyType": "urban",
+      "municipalRatePct": "0.45",
+      "propertyUse": "hpp",
+      "dependents": "0"
+    },
+    "ruralLand": {
+      "vptEur": "50000.00",
+      "propertyType": "rural",
+      "municipalRatePct": "0.30",
+      "propertyUse": "hpp",
+      "dependents": "0"
+    }
+  },
+  "directoryNames": {
+    "en": "PT IMI Property Tax Calc (Portugal)",
+    "zh-TW": "葡萄牙房產稅 IMI 試算",
+    "zh-CN": "葡萄牙房产税 IMI 试算",
+    "ja": "ポルトガル固定資産税 IMI 計算",
+    "ko": "포르투갈 부동산세 IMI 계산기",
+    "es": "Calculadora IMI Portugal",
+    "pt": "Simulador de IMI e AIMI (Portugal)",
+    "fr": "Simulateur IMI Portugal",
+    "de": "Portugal IMI-Grundsteuerrechner",
+    "it": "Calcolo IMI Portogallo",
+    "ru": "Калькулятор налога IMI (Португалия)",
+    "tr": "Portekiz IMI Emlak Vergisi",
+    "ar": "حاسبة ضريبة العقار IMI البرتغال",
+    "hi": "पुर्तगाल IMI संपत्ति कर कैलकुलेटर",
+    "bn": "পর্তুগাল IMI সম্পত্তি কর ক্যালকুলেটর",
+    "id": "Kalkulator Pajak Properti IMI Portugal",
+    "vi": "Tính thuế bất động sản IMI Bồ Đào Nha",
+    "th": "คำนวณภาษีอสังหาฯ IMI โปรตุเกส"
+  },
+  "lawScopeZh": "葡萄牙 2026 年度市政不動產稅 IMI（CIMI 第 112、112-A、120 條：都市不動產 0.30%–0.45%、農村土地 0.80% 單一稅率、IMI Familiar 子女定額減免 €30/€70/€140、€100/€500 分 1/2/3 期繳納）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "葡萄牙 2026 房產稅 IMI（都市 0.30%–0.45%、農村 0.80%、IMI Familiar 減免與 1/2/3 期分期）即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年度 IMI 應繳稅額、適用稅率、分期期數）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢葡萄牙 2026 IMI 都市與農村稅率、家庭子女減免與 5/8/11 月分期金額",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 CIMI 官方稅率、IMI Familiar 減免、分期明細與 A4 列印存檔"
+}
